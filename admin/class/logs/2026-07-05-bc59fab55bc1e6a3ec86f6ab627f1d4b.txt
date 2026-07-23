@@ -1,0 +1,108 @@
+Time : 22:04:53
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 21:02:12
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC
+
+Time : 21:02:09
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC
+
+Time : 20:24:47
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC
+
+Time : 05:26:27
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tbl_category.catname' in 'field list'
+Raw SQL : SELECT tbl_category.cid, tbl_category.catname, tbl_category.catimg, COUNT(ads.aid) AS adcount
+        FROM tbl_category
+        LEFT JOIN ads ON ads.catid = tbl_category.cid
+        GROUP BY tbl_category.cid
+        ORDER BY tbl_category.cid DESC
+
+Time : 05:26:06
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tbl_category.catname' in 'field list'
+Raw SQL : SELECT tbl_category.cid, tbl_category.catname, tbl_category.catimg, COUNT(ads.aid) AS adcount
+        FROM tbl_category
+        LEFT JOIN ads ON ads.catid = tbl_category.cid
+        GROUP BY tbl_category.cid
+        ORDER BY tbl_category.cid DESC
+
+Time : 05:26:05
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tbl_category.catname' in 'field list'
+Raw SQL : SELECT tbl_category.cid, tbl_category.catname, tbl_category.catimg, COUNT(ads.aid) AS adcount
+        FROM tbl_category
+        LEFT JOIN ads ON ads.catid = tbl_category.cid
+        GROUP BY tbl_category.cid
+        ORDER BY tbl_category.cid DESC
+
+Time : 05:26:03
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tbl_category.catname' in 'field list'
+Raw SQL : SELECT tbl_category.cid, tbl_category.catname, tbl_category.catimg, COUNT(ads.aid) AS adcount
+        FROM tbl_category
+        LEFT JOIN ads ON ads.catid = tbl_category.cid
+        GROUP BY tbl_category.cid
+        ORDER BY tbl_category.cid DESC
+
+Time : 05:21:21
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+        FROM tblbanner
+        WHERE status = 1
+        ORDER BY id DESC
+
+Time : 05:20:50
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+        FROM tblbanner
+        WHERE status = 1
+        ORDER BY id DESC
+
+Time : 05:20:49
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+        FROM tblbanner
+        WHERE status = 1
+        ORDER BY id DESC
+
+Time : 05:18:13
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+                           FROM tblbanner
+                           WHERE status = 1
+                           ORDER BY id DESC
+
+Time : 05:18:11
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+                           FROM tblbanner
+                           WHERE status = 1
+                           ORDER BY id DESC
+
+Time : 05:15:38
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+                           FROM tblbanner
+                           WHERE status = 1
+                           ORDER BY id DESC
+
+Time : 05:13:19
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+                           FROM tblbanner
+                           WHERE status = 1
+                           ORDER BY id DESC

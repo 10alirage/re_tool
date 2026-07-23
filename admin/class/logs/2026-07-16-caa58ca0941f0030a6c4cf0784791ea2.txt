@@ -1,0 +1,35 @@
+Time : 18:23:30
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 18:23:23
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 18:17:37
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 18:16:55
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 18:07:43
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 17:50:14
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 17:48:50
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 17:48:36
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass
+
+Time : 17:48:18
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list'
+Raw SQL : SELECT id, username, email FROM tbl_ui_login WHERE email = :email AND password = :pass

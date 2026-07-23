@@ -1,0 +1,23 @@
+Time : 18:32:51
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'password' in 'field list'
+Raw SQL : SELECT password FROM tbl_ui_login WHERE id = :id
+
+Time : 18:31:26
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'password' in 'field list'
+Raw SQL : SELECT password FROM tbl_ui_login WHERE id = :id
+
+Time : 18:29:37
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'password' in 'field list'
+Raw SQL : SELECT password FROM tbl_ui_login WHERE id = :id
+
+Time : 18:29:28
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'password' in 'field list'
+Raw SQL : SELECT password FROM tbl_ui_login WHERE id = :id
+
+Time : 08:05:38
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.users' doesn't exist
+Raw SQL : SELECT id, uname, email FROM users WHERE email = :email AND pass = :pass
+
+Time : 08:05:29
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.users' doesn't exist
+Raw SQL : SELECT id, uname, email FROM users WHERE email = :email AND pass = :pass

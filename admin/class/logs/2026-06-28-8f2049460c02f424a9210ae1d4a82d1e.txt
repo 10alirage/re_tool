@@ -1,0 +1,15 @@
+Time : 07:29:43
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:28:09
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:28:05
+Retry 1 times
+
+Time : 07:28:05
+SQLSTATE[HY000]: General error: 2006 MySQL server has gone away
+Raw SQL : SELECT site_title FROM tbl_settings
+
+Time : 07:27:21
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

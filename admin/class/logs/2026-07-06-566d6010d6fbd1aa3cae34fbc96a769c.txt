@@ -1,0 +1,523 @@
+Time : 21:15:45
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:15:45
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:15:45
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:15:45
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:15:44
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:15:43
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'status' in 'where clause'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                ads_date,
+                featured_img
+            FROM ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:11:05
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tbl_ads' doesn't exist
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                date,
+                featured_img
+            FROM tbl_ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:10:13
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tbl_ads' doesn't exist
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                price_type,
+                date,
+                featured_img
+            FROM tbl_ads
+            WHERE status = '1'
+              AND approve = '1'
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:03:38
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'pricetype' in 'field list'
+Raw SQL : SELECT
+                aid,
+                cat_id,
+                ads_title,
+                description,
+                price,
+                pricetype,
+                ads_date,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 21:01:19
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'catid' in 'field list'
+Raw SQL : SELECT
+                aid,
+                catid,
+                adstitle,
+                description,
+                price,
+                pricetype,
+                adsdate,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 20:56:15
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'catid' in 'field list'
+Raw SQL : SELECT
+                aid,
+                catid,
+                adstitle,
+                description,
+                price,
+                pricetype,
+                adsdate,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 20:12:24
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'adstitle' in 'field list'
+Raw SQL : SELECT aid, adstitle, price, adsdate, featuredimg FROM ads ORDER BY aid DESC LIMIT 20
+
+Time : 08:03:18
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'adstitle' in 'field list'
+Raw SQL : SELECT aid, adstitle, price, adsdate, featuredimg FROM ads ORDER BY aid DESC LIMIT 20
+
+Time : 08:03:06
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'adstitle' in 'field list'
+Raw SQL : SELECT aid, adstitle, price, adsdate, featuredimg FROM ads ORDER BY aid DESC LIMIT 20
+
+Time : 08:02:54
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'adstitle' in 'field list'
+Raw SQL : SELECT aid, adstitle, price, adsdate, featuredimg FROM ads ORDER BY aid DESC LIMIT 20
+
+Time : 08:02:53
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'adstitle' in 'field list'
+Raw SQL : SELECT aid, adstitle, price, adsdate, featuredimg FROM ads ORDER BY aid DESC LIMIT 20
+
+Time : 08:01:55
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'catid' in 'field list'
+Raw SQL : SELECT
+                aid,
+                catid,
+                adstitle,
+                description,
+                price,
+                pricetype,
+                adsdate,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 08:01:30
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'catid' in 'field list'
+Raw SQL : SELECT
+                aid,
+                catid,
+                adstitle,
+                description,
+                price,
+                pricetype,
+                adsdate,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 08:01:30
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'catid' in 'field list'
+Raw SQL : SELECT
+                aid,
+                catid,
+                adstitle,
+                description,
+                price,
+                pricetype,
+                adsdate,
+                featuredimg
+            FROM ads
+            WHERE adsstatus = 1
+              AND approve = 1
+              AND hidebyadmin = 0
+            ORDER BY aid DESC
+            LIMIT 20
+
+Time : 07:58:58
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:58:57
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:56:21
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 07:56:12
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 07:55:50
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 07:55:46
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 07:55:25
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:49:54
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:48:14
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:48:10
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate
+                ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity
+                ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads
+                ON tblfeaturedads.post = ads.aid
+                AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:43:54
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblstate' doesn't exist
+Raw SQL : SELECT
+                ads.aid,
+                ads.catid,
+                ads.adstitle,
+                ads.description,
+                ads.price,
+                ads.pricetype,
+                ads.adsdate,
+                ads.featuredimg,
+                tblstate.statename,
+                tblcity.cityname,
+                tblfeaturedads.todate
+            FROM ads
+            LEFT JOIN tblstate ON tblstate.stateid = ads.adstate
+            LEFT JOIN tblcity ON tblcity.cityid = ads.adcity
+            LEFT JOIN tblfeaturedads ON tblfeaturedads.post = ads.aid AND tblfeaturedads.status = 1
+            WHERE ads.adsstatus = 1
+              AND ads.approve = 1
+              AND ads.hidebyadmin = 0
+            ORDER BY ads.aid DESC
+            LIMIT 20
+
+Time : 07:10:20
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.tblbanner' doesn't exist
+Raw SQL : SELECT id, title, descr, image
+        FROM tblbanner
+        WHERE status = 1
+        ORDER BY id DESC
+
+Time : 06:53:37
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'tbl_category.catname' in 'field list'
+Raw SQL : SELECT tbl_category.cid, tbl_category.catname, tbl_category.catimg, COUNT(ads.aid) AS adcount
+        FROM tbl_category
+        LEFT JOIN ads ON ads.catid = tbl_category.cid
+        GROUP BY tbl_category.cid
+        ORDER BY tbl_category.cid DESC
+
+Time : 06:36:47
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC
+
+Time : 04:22:20
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC
+
+Time : 04:21:58
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 04:21:25
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 03:56:28
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 03:54:51
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC

@@ -1,0 +1,7 @@
+Time : 18:53:17
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : SELECT reports.*, ads.ads_title, tbl_ui_login.uname
+                                            FROM reports
+                                            LEFT JOIN ads ON reports.post_id = ads.aid
+                                            LEFT JOIN tbl_ui_login ON reports.user_id = tbl_ui_login.id
+                                            ORDER BY reports.report_id DESC

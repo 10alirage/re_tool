@@ -1,0 +1,11 @@
+Time : 21:08:57
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%fyjnnn%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 21:08:42
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Mobiles%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 21:04:56
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
