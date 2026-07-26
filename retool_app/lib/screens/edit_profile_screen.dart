@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../config.dart';
+import '../services/auth_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  final String userId; // Waxaa la soo gudbin karaa ID-ga user-ka (tusaale: '1')
+  final String userId;
 
   const EditProfileScreen({Key? key, required this.userId}) : super(key: key);
 
@@ -36,7 +38,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _aboutController = TextEditingController();
     _phoneController = TextEditingController();
 
-    // Soo jiid xogta user-ka iyo state-yada marka screen-ku furmo
     fetchUserData();
   }
 
@@ -46,73 +47,80 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
-      // 1. Soo jiido State-yada
+      // Determine active user ID from widget parameter or AuthService
+      String targetUserId = widget.userId;
+      final storedId = await AuthService.getUserId();
+      if (storedId != null && storedId > 0) {
+        targetUserId = storedId.toString();
+      }
+
+      // 1. Fetch States list
       final stateResponse = await http.get(
-        Uri.parse('http://10.0.2.2/re_tool/api/get_cities.php?get_states=1'),
+        Uri.parse('${AppConfig.apiUrl}/get_cities.php?get_states=1'),
       );
       if (stateResponse.statusCode == 200) {
         var stateData = json.decode(stateResponse.body);
-        setState(() {
-          statesList = stateData is List ? stateData : [];
-        });
+        statesList = stateData is List ? stateData : [];
       }
 
-      // 2. Soo jiido xogta user-ka adigoo isticmaalaya ID-giisa
+      // 2. Fetch User Profile Data from API
       final userResponse = await http.get(
-        Uri.parse(
-          'http://10.0.2.2/re_tool/api/get_user.php?id=${widget.userId}',
-        ),
+        Uri.parse('${AppConfig.apiUrl}/get_user.php?id=$targetUserId'),
       );
       if (userResponse.statusCode == 200) {
         var userData = json.decode(userResponse.body);
-        if (userData != null) {
-          setState(() {
-            _nameController.text = userData['uname']?.toString() ?? '';
-            _emailController.text = userData['email']?.toString() ?? '';
-            _aboutController.text = userData['aboutme']?.toString() ?? '';
-            _phoneController.text = userData['phone']?.toString() ?? '';
-            selectedStateId = userData['state_id']?.toString();
-            selectedCityId = userData['city_id']?.toString();
-            profileImg = userData['profile_img']?.toString() ?? '';
-          });
+        if (userData != null && userData['success'] != false) {
+          _nameController.text = userData['uname']?.toString() ?? '';
+          _emailController.text = userData['email']?.toString() ?? '';
+          _aboutController.text = userData['aboutme']?.toString() ?? '';
+          _phoneController.text = userData['phone']?.toString() ?? '';
+          selectedStateId = userData['state_id']?.toString();
+          selectedCityId = userData['city_id']?.toString();
+          profileImg = userData['profile_img']?.toString() ?? '';
 
-          // 3. Haddii state_id jiro, soo jiido magaalooyinka hoos yimaada
           if (selectedStateId != null && selectedStateId!.isNotEmpty) {
             await fetchCities(selectedStateId!, preserveCity: true);
           }
         }
       }
     } catch (e) {
-      print("Error loading profile: $e");
+      debugPrint("Error loading profile: $e");
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
   Future<void> fetchCities(String stateId, {bool preserveCity = false}) async {
     try {
       final response = await http.get(
-        Uri.parse(
-          'http://10.0.2.2/re_tool/api/get_cities.php?state_id=$stateId',
-        ),
+        Uri.parse('${AppConfig.apiUrl}/get_cities.php?state_id=$stateId'),
       );
       if (response.statusCode == 200) {
         var data = json.decode(response.body);
-        setState(() {
-          citiesList = data is List ? data : [];
+        if (mounted) {
+          setState(() {
+            citiesList = data is List ? data : [];
 
-          if (!preserveCity) {
-            selectedCityId = null;
-            if (citiesList.isNotEmpty) {
-              selectedCityId = citiesList[0]['id'].toString();
+            if (!preserveCity) {
+              selectedCityId = null;
+              if (citiesList.isNotEmpty) {
+                selectedCityId = citiesList[0]['id'].toString();
+              }
+            } else {
+              bool cityExists = citiesList.any((c) => c['id'].toString() == selectedCityId);
+              if (!cityExists && citiesList.isNotEmpty) {
+                selectedCityId = citiesList[0]['id'].toString();
+              }
             }
-          }
-        });
+          });
+        }
       }
     } catch (e) {
-      print("Error loading cities: $e");
+      debugPrint("Error loading cities: $e");
     }
   }
 
@@ -123,7 +131,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://10.0.2.2/re_tool/api/update_profile.php'),
+        Uri.parse('${AppConfig.apiUrl}/update_profile.php'),
         body: {
           'id': widget.userId,
           'email': _emailController.text,
@@ -248,7 +256,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           backgroundImage:
                               (profileImg != null && profileImg!.isNotEmpty)
                               ? NetworkImage(
-                                  'http://10.0.2.2/re_tool/upload/user-images/$profileImg',
+                                  '${AppConfig.rootUrl}/upload/user-images/$profileImg',
                                 )
                               : null,
                           child: (profileImg == null || profileImg!.isEmpty)

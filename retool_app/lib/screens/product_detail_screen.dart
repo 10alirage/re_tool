@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config.dart';
+import '../services/auth_service.dart';
+import '../services/chat_service.dart';
+import 'chat_detail_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String adId;
@@ -55,6 +58,210 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         isLoading = false;
       });
     }
+  }
+
+  Future<void> _openChatWithSeller() async {
+    final userId = await AuthService.getUserId();
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fadlan gal (Login) si aad fariin u siiso iibiyaha.'),
+        ),
+      );
+      return;
+    }
+
+    final aid = int.tryParse(widget.adId) ?? 0;
+    if (aid == 0) return;
+
+    final sellerId = int.tryParse(seller?['id']?.toString() ?? product?['users']?.toString() ?? '0') ?? 0;
+    if (sellerId == userId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Kuma siin kartid fariin adiga adigoo iibiyaha ah.'),
+        ),
+      );
+      return;
+    }
+
+    final res = await ChatService.createConversationWithPost(
+      aid: aid,
+      userId: userId,
+    );
+
+    if (res['status'] == 'ok') {
+      final convId = int.parse(res['conversation_id'].toString());
+      if (mounted) {
+        String avatar = seller?['profile_img']?.toString() ?? '';
+        String avatarUrl = avatar.isNotEmpty ? '${AppConfig.profileImgPath}/$avatar' : '';
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChatDetailScreen(
+              conversationId: convId,
+              recipientId: sellerId,
+              recipientName: seller?['uname'] ?? 'Iibiyaha',
+              recipientAvatar: avatarUrl,
+            ),
+          ),
+        );
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message'] ?? 'Cilad ayaa dhacday marka chat-ka la furayay.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showReportDialog() async {
+    final userId = await AuthService.getUserId();
+
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Fadlan Login samee marka hore si aad u gudbiso dacwad.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    String selectedReason = 'Spam';
+    TextEditingController descController = TextEditingController();
+    bool isSubmitting = false;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text('Report this Ad'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Maxay tahay sababta aad u dacwaynayso?'),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: selectedReason,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'Spam',
+                          child: Text('Waa Spam / Xayeysiis aan jirin'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Fraud',
+                          child: Text('Waa Khayaano / Scam'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Illegal',
+                          child: Text('Waxyaabo sharci darro ah'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Sold',
+                          child: Text('Waa la iibiyay horay'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Other',
+                          child: Text('Sabab kale'),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        setStateDialog(() {
+                          selectedReason = val!;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 15),
+                    const Text('Faahfaahin dheeraad ah (Optional):'),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: descController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        hintText: 'Qor faahfaahin...',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Xir'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD9534F),
+                  ),
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          setStateDialog(() {
+                            isSubmitting = true;
+                          });
+                          try {
+                            final response = await http.post(
+                              Uri.parse(AppConfig.submitReportUrl),
+                              body: {
+                                'ad_id': widget.adId.toString(),
+                                'user_id': userId.toString(),
+                                'report_reason': selectedReason,
+                                'report_desc': descController.text,
+                              },
+                            );
+                            final data = json.decode(response.body);
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  data['message'] ?? 'Waa la diray',
+                                ),
+                              ),
+                            );
+                          } catch (e) {
+                            setStateDialog(() {
+                              isSubmitting = false;
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Cillad ayaa dhacday!'),
+                              ),
+                            );
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          height: 15,
+                          width: 15,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Gudbi Dacwadda',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -239,7 +446,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _openChatWithSeller,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF0084FF),
                         shape: RoundedRectangleBorder(
@@ -314,7 +521,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               width: double.infinity,
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: _showReportDialog,
                 icon: const Icon(Icons.flag, color: Colors.white, size: 18),
                 label: const Text(
                   "Report this Ad",

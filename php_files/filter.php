@@ -70,7 +70,7 @@ if(isset($_POST['filter'])){
 	if(isset($products) && !empty($products)){ 
        foreach($products as $showrow){ ?>
         <div class="col-md-4 col-sm-6">
-        <a href="single.php?ad_id=<?php echo $showrow['aid'];?>" class="product-grid">
+        <a href="single.php?ad_id=<?php echo (int)$showrow['aid'];?>" class="product-grid">
           <div class="img-wrap">
             <img class="thumbnail-img" src="post-images/<?php echo $showrow['featured_img']; ?>">
             <?php if(isset($favorites)){
@@ -109,7 +109,7 @@ if(isset($_POST['loadLatest'])){
   if(isset($showquery) && !empty($showquery)){ ?>
         <?php foreach($showquery as $showrow){ ?>
           <div class="col-md-3">
-          <a href="single.php?ad_id=<?php echo $showrow['aid'];?>" class="swiper-slide product-grid">
+          <a href="single.php?ad_id=<?php echo (int)$showrow['aid'];?>" class="swiper-slide product-grid">
             <div class="img-wrap">
             <?php echo ($showrow['to_date'] != '' && $showrow['to_date'] > date('Y-m-d')) ? '<small class="feature-title">Featured</small>' : ''; ?>
               <img class="thumbnail-img" src="post-images/<?php echo $showrow['featured_img']; ?>">

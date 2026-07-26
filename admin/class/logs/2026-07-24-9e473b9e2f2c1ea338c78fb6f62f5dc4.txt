@@ -1,0 +1,64 @@
+Time : 20:51:51
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Books%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 20:51:41
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Mobiles%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 20:51:37
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Mobiles%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 20:26:08
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT * FROM tbl_city WHERE state_id =
+
+Time : 20:26:06
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT * FROM tbl_city WHERE state_id =
+
+Time : 20:04:49
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT * FROM tbl_city WHERE state_id =
+
+Time : 19:56:57
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT * FROM tbl_city WHERE state_id =
+
+Time : 19:54:29
+SQLSTATE[42000]: Syntax error or access violation: 1075 Incorrect table definition; there can be only one auto column and it must be defined as a key
+Raw SQL : ALTER TABLE tbl_ui_login MODIFY id INT(11) NOT NULL AUTO_INCREMENT
+
+Time : 19:54:29
+SQLSTATE[42000]: Syntax error or access violation: 1075 Incorrect table definition; there can be only one auto column and it must be defined as a key
+Raw SQL : ALTER TABLE tbl_ui_login MODIFY id INT(11) NOT NULL AUTO_INCREMENT
+
+Time : 19:53:51
+SQLSTATE[42000]: Syntax error or access violation: 1075 Incorrect table definition; there can be only one auto column and it must be defined as a key
+Raw SQL : ALTER TABLE tbl_ui_login MODIFY id INT(11) NOT NULL AUTO_INCREMENT
+
+Time : 19:53:51
+SQLSTATE[42000]: Syntax error or access violation: 1075 Incorrect table definition; there can be only one auto column and it must be defined as a key
+Raw SQL : ALTER TABLE tbl_ui_login MODIFY id INT(11) NOT NULL AUTO_INCREMENT
+
+Time : 19:39:47
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY ads...' at line 1
+Raw SQL : SELECT ads.aid,ads.ads_title,ads.price,ads.featured_img,ads.ads_date,tbl_state.state_name,tbl_city.city_name,tbl_featured_ads.to_date FROM ads LEFT JOIN tbl_ui_login ON tbl_ui_login.id=ads.users LEFT JOIN tbl_state ON tbl_state.state_id=ads.ad_state LEFT JOIN tbl_city ON tbl_city.city_id=ads.ad_city LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid WHERE ads.aid IN(:id) AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY ads.aid DESC
+
+Time : 19:39:26
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ') AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY ads...' at line 1
+Raw SQL : SELECT ads.aid,ads.ads_title,ads.price,ads.featured_img,ads.ads_date,tbl_state.state_name,tbl_city.city_name,tbl_featured_ads.to_date FROM ads LEFT JOIN tbl_ui_login ON tbl_ui_login.id=ads.users LEFT JOIN tbl_state ON tbl_state.state_id=ads.ad_state LEFT JOIN tbl_city ON tbl_city.city_id=ads.ad_city LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid WHERE ads.aid IN(:id) AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY ads.aid DESC
+
+Time : 18:40:12
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 18:17:28
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 18:17:24
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=

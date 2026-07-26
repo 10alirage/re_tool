@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import '../config.dart';
+import '../services/auth_service.dart';
 
 class AddPostScreen extends StatefulWidget {
   const AddPostScreen({Key? key}) : super(key: key);
@@ -23,6 +25,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   String? selectedSubcategory;
   String? selectedState;
   String? selectedCity;
+  String? currentUserId;
 
   File? _selectedImage;
   final ImagePicker _picker = ImagePicker();
@@ -32,33 +35,49 @@ class _AddPostScreenState extends State<AddPostScreen> {
   final TextEditingController priceController = TextEditingController();
 
   bool isLoading = true;
+  bool isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
-    fetchCategories();
-    fetchStates();
+    _initializeData();
   }
 
-  // 1. Soo jiid Category-yada
+  Future<void> _initializeData() async {
+    await _loadUserId();
+    await fetchCategories();
+    await fetchStates();
+  }
+
+  Future<void> _loadUserId() async {
+    try {
+      final userId = await AuthService.getUserId();
+      setState(() {
+        currentUserId = userId != null ? userId.toString() : '1';
+      });
+    } catch (e) {
+      currentUserId = '1';
+    }
+  }
+
+  // 1. Fetch Categories
   Future<void> fetchCategories() async {
     try {
-      final response = await http.get(
-        Uri.parse('http://10.0.2.2/re_tool/api/get_categories.php'),
-      );
+      final response = await http.get(Uri.parse(AppConfig.categoriesUrl));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         setState(() {
-          categories = data['categories'] ?? [];
+          categories = data['categories'] ?? (data is List ? data : []);
           isLoading = false;
         });
       }
     } catch (e) {
       setState(() => isLoading = false);
+      debugPrint("Error fetching categories: $e");
     }
   }
 
-  // 2. Soo jiid Subcategory-yada
+  // 2. Fetch Subcategories
   Future<void> fetchSubcategories(String catId) async {
     setState(() {
       selectedSubcategory = null;
@@ -66,26 +85,24 @@ class _AddPostScreenState extends State<AddPostScreen> {
     });
     try {
       final response = await http.get(
-        Uri.parse(
-          'http://10.0.2.2/re_tool/api/get_subcategories.php?cat_id=$catId',
-        ),
+        Uri.parse('${AppConfig.apiUrl}/get_subcategories.php?cat_id=$catId'),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         setState(() {
-          subcategories = data['subcategories'] ?? [];
+          subcategories = data['subcategories'] ?? (data is List ? data : []);
         });
       }
     } catch (e) {
-      print("Error fetching subcategories: $e");
+      debugPrint("Error fetching subcategories: $e");
     }
   }
 
-  // 3. Soo jiid States (Adigoo adeegsanaya get_states.php)
+  // 3. Fetch States
   Future<void> fetchStates() async {
     try {
       final response = await http.get(
-        Uri.parse('http://10.0.2.2/re_tool/api/get_states.php'),
+        Uri.parse(AppConfig.statesUrl),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -100,11 +117,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
         });
       }
     } catch (e) {
-      print("Error fetching states: $e");
+      debugPrint("Error fetching states: $e");
     }
   }
 
-  // 4. Soo jiid Cities (Adigoo adeegsanaya get_cities.php)
+  // 4. Fetch Cities
   Future<void> fetchCities(String stateId) async {
     setState(() {
       selectedCity = null;
@@ -112,9 +129,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
     });
     try {
       final response = await http.get(
-        Uri.parse(
-          'http://10.0.2.2/re_tool/api/get_cities.php?state_id=$stateId',
-        ),
+        Uri.parse('${AppConfig.citiesUrl}?state_id=$stateId'),
       );
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -129,11 +144,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
         });
       }
     } catch (e) {
-      print("Error fetching cities: $e");
+      debugPrint("Error fetching cities: $e");
     }
   }
 
-  // 5. Doorashada Sawirka
+  // 5. Image Picker
   Future<void> _pickImage() async {
     final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
@@ -143,30 +158,39 @@ class _AddPostScreenState extends State<AddPostScreen> {
     }
   }
 
-  // 6. Dirista Xogta Post-ka
+  // 6. Submit Post
   Future<void> _submitPost() async {
     if (selectedCategory == null ||
         selectedSubcategory == null ||
-        titleController.text.isEmpty) {
+        titleController.text.trim().isEmpty ||
+        priceController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Fadlan buuxi xogta muhiimka ah!")),
+        const SnackBar(
+          content: Text("Fadlan buuxi dhammaan xogta muhiimka ah!"),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
 
+    setState(() {
+      isSubmitting = true;
+    });
+
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('http://10.0.2.2/re_tool/api/add_post.php'),
+        Uri.parse('${AppConfig.apiUrl}/api_add_post.php'),
       );
 
-      request.fields['title'] = titleController.text;
-      request.fields['description'] = descController.text;
-      request.fields['price'] = priceController.text;
-      request.fields['category_id'] = selectedCategory!;
-      request.fields['subcategory_id'] = selectedSubcategory!;
-      request.fields['state_id'] = selectedState ?? '';
-      request.fields['city_id'] = selectedCity ?? '';
+      request.fields['user_id'] = currentUserId ?? '1';
+      request.fields['title'] = titleController.text.trim();
+      request.fields['desc'] = descController.text.trim();
+      request.fields['price'] = priceController.text.trim();
+      request.fields['cat'] = selectedCategory!;
+      request.fields['subcat'] = selectedSubcategory!;
+      request.fields['state'] = selectedState ?? '';
+      request.fields['city'] = selectedCity ?? '';
 
       if (_selectedImage != null) {
         request.files.add(
@@ -177,21 +201,46 @@ class _AddPostScreenState extends State<AddPostScreen> {
       var streamedResponse = await request.send();
       var response = await http.Response.fromStream(streamedResponse);
 
+      setState(() {
+        isSubmitting = false;
+      });
+
       if (response.statusCode == 200) {
         var result = json.decode(response.body);
         if (result['status'] == 'success') {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Ad-kaaga waa la diiwaangeliyay!")),
+            const SnackBar(
+              content: Text("Ad-kaaga si guul leh ayaa loo daabacay!"),
+              backgroundColor: Colors.green,
+            ),
           );
-          Navigator.pop(context);
+          Navigator.pop(context, true);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(result['message'] ?? "Khalad ayaa dhacay")),
+            SnackBar(
+              content: Text(result['message'] ?? "Cilad ayaa dhacay"),
+              backgroundColor: Colors.red,
+            ),
           );
         }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Cilad Server (${response.statusCode})"),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } catch (e) {
-      debugPrint("Cilad ka dhacday dirista: $e");
+      setState(() {
+        isSubmitting = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Cilad ka dhacday dirista: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -200,12 +249,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Post New Ad', style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF16748C),
+        backgroundColor: const Color(0xFF131F3D),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
+      backgroundColor: const Color(0xFFFCDAD7),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF131F3D)),
+            )
+          : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Card(
                 elevation: 4,
@@ -215,304 +267,323 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: ListView(
-                          children: [
-                            // STEP 0: Category & Subcategory
-                            if (currentStep == 0) ...[
-                              const Text(
-                                'Post New Ad',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'Category',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                value: selectedCategory,
-                                hint: const Text('Select Category'),
-                                items: categories.map((cat) {
-                                  return DropdownMenuItem<String>(
-                                    value: cat['id'].toString(),
-                                    child: Text(cat['name']),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
+                      // STEP 0: Category & Subcategory
+                      if (currentStep == 0) ...[
+                        const Text(
+                          'Post New Ad',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF131F3D),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'Category *',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          value: selectedCategory,
+                          hint: const Text('Select Category'),
+                          items: categories.map((cat) {
+                            final catId = (cat['id'] ?? cat['cid']).toString();
+                            final catName = (cat['name'] ?? cat['cat_name']).toString();
+                            return DropdownMenuItem<String>(
+                              value: catId,
+                              child: Text(catName),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              selectedCategory = value;
+                            });
+                            if (value != null) {
+                              fetchSubcategories(value);
+                            }
+                          },
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'Subcategory *',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          value: selectedSubcategory,
+                          hint: Text(
+                            selectedCategory == null
+                                ? 'Select Category First'
+                                : 'Select Subcategory',
+                          ),
+                          items: subcategories.map((sub) {
+                            final subId = (sub['sid'] ?? sub['id']).toString();
+                            final subName = (sub['subcat_name'] ?? sub['name']).toString();
+                            return DropdownMenuItem<String>(
+                              value: subId,
+                              child: Text(subName),
+                            );
+                          }).toList(),
+                          onChanged: selectedCategory == null
+                              ? null
+                              : (value) {
                                   setState(() {
-                                    selectedCategory = value;
+                                    selectedSubcategory = value;
                                   });
-                                  if (value != null) {
-                                    fetchSubcategories(value);
-                                  }
                                 },
-                                decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'Subcategory',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                value: selectedSubcategory,
-                                hint: Text(
-                                  selectedCategory == null
-                                      ? 'Select Category First'
-                                      : 'Select Subcategory',
-                                ),
-                                items: subcategories.map((sub) {
-                                  return DropdownMenuItem<String>(
-                                    value: sub['sid'].toString(),
-                                    child: Text(sub['subcat_name']),
-                                  );
-                                }).toList(),
-                                onChanged: selectedCategory == null
-                                    ? null
-                                    : (value) {
-                                        setState(() {
-                                          selectedSubcategory = value;
-                                        });
-                                      },
-                                decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ],
 
-                            // STEP 1: Details
-                            if (currentStep == 1) ...[
-                              const Text(
-                                'Include Some Details',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'Title *',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              TextField(
-                                controller: titleController,
-                                decoration: InputDecoration(
-                                  hintText: 'Enter title',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 15),
-                              const Text(
-                                'Description *',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              TextField(
-                                controller: descController,
-                                maxLines: 3,
-                                decoration: InputDecoration(
-                                  hintText: 'Enter description',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 15),
-                              const Text(
-                                'Price *',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              TextField(
-                                controller: priceController,
-                                keyboardType: TextInputType.number,
-                                decoration: InputDecoration(
-                                  prefixText: '\$ ',
-                                  hintText: '0.00',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                              ),
-                            ],
+                      // STEP 1: Details
+                      if (currentStep == 1) ...[
+                        const Text(
+                          'Include Some Details',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF131F3D),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'Title *',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        TextField(
+                          controller: titleController,
+                          decoration: InputDecoration(
+                            hintText: 'Enter title',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        const Text(
+                          'Description *',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        TextField(
+                          controller: descController,
+                          maxLines: 4,
+                          decoration: InputDecoration(
+                            hintText: 'Enter description',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        const Text(
+                          'Price *',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        TextField(
+                          controller: priceController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            prefixText: '\$ ',
+                            hintText: '0.00',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
 
-                            // STEP 2: State & City
-                            if (currentStep == 2) ...[
-                              const Text(
-                                'Location Details',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'State',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                value: selectedState,
-                                hint: const Text('Select State'),
-                                items: statesList.map((st) {
-                                  return DropdownMenuItem<String>(
-                                    value: st['state_id'].toString(),
-                                    child: Text(st['state_name'].toString()),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
+                      // STEP 2: State & City
+                      if (currentStep == 2) ...[
+                        const Text(
+                          'Location Details',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF131F3D),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'State',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          value: selectedState,
+                          hint: const Text('Select State'),
+                          items: statesList.map((st) {
+                            final stId = (st['state_id'] ?? st['id']).toString();
+                            final stName = (st['state_name'] ?? st['name']).toString();
+                            return DropdownMenuItem<String>(
+                              value: stId,
+                              child: Text(stName),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              selectedState = value;
+                              selectedCity = null;
+                            });
+                            if (value != null) {
+                              fetchCities(value);
+                            }
+                          },
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          'City',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 5),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          value: selectedCity,
+                          hint: Text(
+                            selectedState == null
+                                ? 'Select State First'
+                                : 'Select City',
+                          ),
+                          items: citiesList.map((ct) {
+                            final ctId = (ct['id'] ?? ct['city_id']).toString();
+                            final ctName = (ct['name'] ?? ct['city_name']).toString();
+                            return DropdownMenuItem<String>(
+                              value: ctId,
+                              child: Text(ctName),
+                            );
+                          }).toList(),
+                          onChanged: selectedState == null
+                              ? null
+                              : (value) {
                                   setState(() {
-                                    selectedState = value;
-                                    selectedCity = null;
+                                    selectedCity = value;
                                   });
-                                  if (value != null) {
-                                    fetchCities(value);
-                                  }
                                 },
-                                decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'City',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 5),
-                              DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                value: selectedCity,
-                                hint: Text(
-                                  selectedState == null
-                                      ? 'Select State First'
-                                      : 'Select City',
-                                ),
-                                items: citiesList.map((ct) {
-                                  return DropdownMenuItem<String>(
-                                    value: ct['id'].toString(),
-                                    child: Text(ct['name'].toString()),
-                                  );
-                                }).toList(),
-                                onChanged: selectedState == null
-                                    ? null
-                                    : (value) {
-                                        setState(() {
-                                          selectedCity = value;
-                                        });
-                                      },
-                                decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ],
 
-                            // STEP 3: Upload Images
-                            if (currentStep == 3) ...[
-                              const Text(
-                                'Upload Images',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                      // STEP 3: Upload Images
+                      if (currentStep == 3) ...[
+                        const Text(
+                          'Upload Images',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF131F3D),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        GestureDetector(
+                          onTap: _pickImage,
+                          child: Container(
+                            height: 200,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: const Color(0xFF2E76B9),
+                                width: 2,
                               ),
-                              const SizedBox(height: 20),
-                              GestureDetector(
-                                onTap: _pickImage,
-                                child: Container(
-                                  height: 180,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: Colors.grey,
-                                      style: BorderStyle.solid,
-                                    ),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: _selectedImage == null
-                                      ? const Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.cloud_upload,
-                                                size: 50,
-                                                color: Color(0xFF16748C),
-                                              ),
-                                              SizedBox(height: 10),
-                                              Text(
-                                                'Click or upload images here',
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                          child: Image.file(
-                                            _selectedImage!,
-                                            fit: BoxFit.cover,
-                                            width: double.infinity,
+                              borderRadius: BorderRadius.circular(10),
+                              color: Colors.grey.shade50,
+                            ),
+                            child: _selectedImage == null
+                                ? const Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.cloud_upload,
+                                          size: 50,
+                                          color: Color(0xFF2E76B9),
+                                        ),
+                                        SizedBox(height: 10),
+                                        Text(
+                                          'Click or upload images here',
+                                          style: TextStyle(
+                                            color: Color(0xFF2E76B9),
+                                            fontWeight: FontWeight.bold,
                                           ),
                                         ),
-                                ),
-                              ),
-                            ],
-                          ],
+                                      ],
+                                    ),
+                                  )
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.file(
+                                      _selectedImage!,
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                    ),
+                                  ),
+                          ),
                         ),
-                      ),
+                      ],
 
-                      // Navigation Buttons
+                      const SizedBox(height: 30),
+
+                      // Stepper Navigation Buttons
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           if (currentStep > 0)
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.grey,
+                                backgroundColor: Colors.grey.shade600,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
                               ),
-                              onPressed: () {
-                                setState(() {
-                                  currentStep--;
-                                });
-                              },
+                              onPressed: isSubmitting
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        currentStep--;
+                                      });
+                                    },
                               child: const Text(
                                 'Previous',
                                 style: TextStyle(color: Colors.white),
@@ -522,21 +593,65 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             const SizedBox(),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF16748C),
+                              backgroundColor: const Color(0xFF2E76B9),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                                vertical: 12,
+                              ),
                             ),
-                            onPressed: () {
-                              if (currentStep < 3) {
-                                setState(() {
-                                  currentStep++;
-                                });
-                              } else {
-                                _submitPost();
-                              }
-                            },
-                            child: Text(
-                              currentStep == 3 ? 'Submit' : 'Next',
-                              style: const TextStyle(color: Colors.white),
-                            ),
+                            onPressed: isSubmitting
+                                ? null
+                                : () {
+                                    if (currentStep < 3) {
+                                      if (currentStep == 0 &&
+                                          (selectedCategory == null ||
+                                              selectedSubcategory == null)) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Fadlan dooro Category iyo Subcategory!",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      if (currentStep == 1 &&
+                                          (titleController.text.trim().isEmpty ||
+                                              priceController.text.trim().isEmpty)) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Fadlan geli Title-ka iyo Price-ka!",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      setState(() {
+                                        currentStep++;
+                                      });
+                                    } else {
+                                      _submitPost();
+                                    }
+                                  },
+                            child: isSubmitting
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    currentStep == 3 ? 'Submit' : 'Next',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           ),
                         ],
                       ),

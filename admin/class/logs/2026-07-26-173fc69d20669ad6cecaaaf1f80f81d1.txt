@@ -1,0 +1,212 @@
+Time : 22:41:27
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 07:57:48
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT * FROM tbl_city WHERE state_id =
+
+Time : 07:43:45
+SQLSTATE[HY000] [1049] Unknown database 'ads'
+
+Time : 07:43:45
+SQLSTATE[HY000] [1049] Unknown database 'ads'
+
+Time : 07:41:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:40:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:37
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:33
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:28
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:25
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:20
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:16
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:16
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:12
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:08
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:07
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:04
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:39:00
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:56
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:55
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:52
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:47
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:43
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:43
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:39
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:35
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:31
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:30
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:27
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:23
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:19
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:14
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:10
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:06
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:38:02
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:58
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:54
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:50
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:46
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:41
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:37
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:33
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:37:25
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:36:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:35:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:34:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:33:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:32:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:31:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:30:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:29:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:28:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:27:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:26:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:25:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:24:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:23:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:22:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:21:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:20:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:19:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:18:32
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:18:28
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:13:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:12:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:11:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:10:29
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 07:09:56
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

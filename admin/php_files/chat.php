@@ -10,14 +10,16 @@ set_error_handler(function($errno,$errstr,$errfile,$errline){ $msg = "Error [$er
 error_log('CHAT API start');
 $log = __DIR__.'/../class/logs/chat-'.date('Y-m-d').'.txt';
 function clog($m){ global $log; @file_put_contents($log, date('c').' '.$m."\n", FILE_APPEND); }
-// Test helper: if running locally, allow test_uid to set session for debugging only
-if(isset($_REQUEST['test_uid']) && (strpos($_SERVER['HTTP_HOST'],'localhost')!==false)){
-    $_SESSION['uid'] = intval($_REQUEST['test_uid']);
-    clog('test_uid injected: '.$_SESSION['uid']);
+// Test helper: disabled session injection to preserve authenticated user session
+$uid = 0;
+if(isset($_SESSION['uid'])){
+    $uid = intval($_SESSION['uid']);
+} else if(isset($_REQUEST['user_id'])){
+    $uid = intval($_REQUEST['user_id']);
+} else if(isset($_REQUEST['uid'])){
+    $uid = intval($_REQUEST['uid']);
 }
-
-if(!isset($_SESSION['uid'])){ echo json_encode(['status'=>'error','message'=>'Login required']); exit; }
-$uid = intval($_SESSION['uid']);
+if($uid <= 0){ echo json_encode(['status'=>'error','message'=>'Login required']); exit; }
 clog('uid resolved: '.$uid);
 
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';

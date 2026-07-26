@@ -1,11 +1,9 @@
 <!-- Modal -->
 <div class="modal fade" data-backdrop="static" data-keyboard="false" id="myModal" role="dialog">
     <div class="modal-dialog">
-        <!-- Modal content-->
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <!-- <h4 class="modal-title"><center><img src="images/logo1.png" width="170" height="50"></center></h4> -->
             </div>
             <div class="modal-body">
                 <div class="logreg-forms">
@@ -13,7 +11,6 @@
                     <div class="alert alert-success login-success"></div>
                     <form method="post" class="form-signin">
                         <h1 class="h3 mb-3 font-weight-normal" style="text-align: center">Sign in</h1>
-
                         <div class="form-group">
                             <input type="email" id="inputEmail" class="form-control" placeholder="User Email" autofocus="">
                         </div>
@@ -29,10 +26,10 @@
         </div>
     </div>
 </div>
+
 <!-- Modal -->
 <div class="modal fade" data-backdrop="static" data-keyboard="false" id="registerModal" role="dialog">
     <div class="modal-dialog">
-        <!-- Modal content-->
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
@@ -43,7 +40,33 @@
                     <div class="alert alert-success signup-success"></div>
                     <form method="post" class="form-signup">
                         <h1 class="h3 mb-3 font-weight-normal" style="text-align: center">Sign Up</h1>
-                        <input type="text" name="user-name" class="form-control user-name" placeholder="Full name">
+
+                        <!-- ✅ ONLY CHANGE: name validation added here -->
+                        <input
+                            type="text"
+                            name="user-name"
+                            class="form-control user-name"
+                            placeholder="Full name"
+                            pattern="[a-zA-Z\s]+"
+                            title="Name must contain letters only — no numbers allowed"
+                            oninput="
+                                var v = this.value;
+                                var err = document.getElementById('name-error');
+                                if (/\d/.test(v)) {
+                                    this.style.borderColor = '#dc3545';
+                                    err.style.display = 'block';
+                                } else {
+                                    this.style.borderColor = v.length > 0 ? '#28a745' : '';
+                                    err.style.display = 'none';
+                                }
+                            "
+                        >
+                        <!-- Error message shown under the input -->
+                        <small id="name-error" style="color:#dc3545; display:none; margin-bottom:8px; display:none;">
+                            ❌ Name cannot contain numbers — letters only.
+                        </small>
+                        <!-- ✅ END OF CHANGE -->
+
                         <input type="password" name="user-pass" class="form-control user-pass" placeholder="Password">
                         <input type="tel" name="user-phone" class="form-control user-phone" placeholder="Mobile No. (e.g. 061XXXXXXX)" pattern="[0-9]{10}">
                         <input type="email" name="user-email" class="form-control user-email" placeholder="Email address">
@@ -73,3 +96,19 @@
         </div>
     </div>
 </div>
+
+<!-- ✅ JS submit check — paste before </body> -->
+<script>
+$(document).on('submit', '.form-signup', function(e) {
+    var name = $('.user-name').val().trim();
+    if (/\d/.test(name) || !/^[a-zA-Z\s]+$/.test(name)) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('.signup-error')
+            .text('❌ Full name must contain letters only — no numbers allowed.')
+            .show();
+        $('.user-name').focus();
+        return false;
+    }
+});
+</script>

@@ -1,26 +1,27 @@
 <?php
+    if (! session_id()) {session_start();}
+
     // fetch site details
-    $site_details = $DB->query('SELECT site_logo,favicon,site_name,site_desc,cur_format FROM tbl_settings');
+    $site_details = $DB->query('SELECT site_logo, favicon, site_name, site_desc, cur_format FROM tbl_settings');
     // set currency format
-    if ($site_details[0]['cur_format'] != '') {
+    if (isset($site_details[0]['cur_format']) && $site_details[0]['cur_format'] != '') {
     $cur_format = $site_details[0]['cur_format'];
     } else {
     $cur_format = '$';
-}?>
+    }
+?>
 <!DOCTYPE html>
 <html>
 <head>
-	<title><?php echo $title; ?></title>
+  <title><?php echo isset($title) ? $title : 'ReTool'; ?></title>
   <meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="<?php echo $site_details[0]['site_desc']; ?>">
-    <link rel="icon" href="images/site-images/<?php echo $site_details[0]['favicon']; ?>" type="image/png" sizes="16x16">
-	<link rel="stylesheet" type="text/css" href="assets/css/bootstrap.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="<?php echo isset($site_details[0]['site_desc']) ? $site_details[0]['site_desc'] : ''; ?>">
+  <link rel="icon" href="images/site-images/<?php echo isset($site_details[0]['favicon']) ? $site_details[0]['favicon'] : ''; ?>" type="image/png" sizes="16x16">
+  <link rel="stylesheet" type="text/css" href="assets/css/bootstrap.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" type="text/css" href="assets/css/style.css">
-	<link rel="stylesheet" type="text/css" href="assets/css/font-awesome.min.css">
-	  <!-- Link Swiper's CSS -->
-  <!-- <link rel="stylesheet" href="assets/css/swiper.min.css"> -->
+  <link rel="stylesheet" type="text/css" href="assets/css/style.css">
+  <link rel="stylesheet" type="text/css" href="assets/css/font-awesome.min.css">
   <link rel="stylesheet" href="assets/css/animate.min.css">
   <link rel="stylesheet" href="assets/css/owl.carousel.min.css">
   <link rel="stylesheet" href="assets/css/owl.theme.default.css">
@@ -33,7 +34,7 @@
     <header id="header" class="container-fluid">
         <div class="row">
             <div class="col-md-2 col-sm-3">
-            <a class="logo">
+            <a class="logo" href="index.php">
               <?php
                   $logoFile = isset($site_details[0]['site_logo']) ? trim($site_details[0]['site_logo']) : '';
                   if ($logoFile !== '') {
@@ -45,7 +46,6 @@
                           $logoDataUrl = 'data:' . $mime . ';base64,' . $data;
                           echo '<img src="' . $logoDataUrl . '" alt="' . htmlspecialchars($site_details[0]['site_name']) . '" style="max-width:100%;height:auto;">';
                       } else {
-                          echo '<!-- logo missing on filesystem: ' . htmlspecialchars($logoFs) . ' -->';
                           echo '<h1 class="site-title" style="margin:0;font-size:18px;line-height:1;">' . htmlspecialchars($site_details[0]['site_name']) . '</h1>';
                       }
                   } else {
@@ -80,6 +80,7 @@
               <ul class="dropdown-menu" aria-labelledby="dLabel">
                 <li><a href="edit-profile.php"><img src="images/caticons/profile.svg" width="15px" height="15px"> Profile</a></li>
                 <li><a href="myads.php"><img src="images/caticons/file.svg" width="15px" height="20px"> My Ads</a></li>
+                <li><a href="history.php"><img src="images/caticons/history.svg" width="15px" height="20px"> History</a></li>
                 <li><a href="messages.php"><img src="images/caticons/chat.svg" width="15px" height="20px"> Messages <span id="unread-count-header" class="badge" style="background:#d9534f;margin-left:6px;display:none;"></span></a></li>
                 <li><a href="myfav.php"><img src="images/caticons/fav.svg" width="15px" height="20px"> Favourites</a></li>
                 <li><a href="setting.php"><img src="images/caticons/setting.svg" width="20px" height="20px"> Settings</a></li>
@@ -94,32 +95,36 @@
           </div>
         </div>
     </header>
-<script>
-// fetch unread count for messages
-<?php if (isset($_SESSION['uid'])) {?>
-fetch('admin/php_files/chat.php?action=list').then(r=>r.json()).then(data=>{
-  if(data.status=='ok'){
-    var unread = 0;
-    data.conversations.forEach(function(c){ unread += parseInt(c.unread); });
-    if(unread>0){ var el = document.getElementById('unread-count-header'); el.style.display='inline-block'; el.innerText = unread; }
-  }
-});
-<?php }?>
-</script>
+
+    <script>
+    // fetch unread count for messages
+    <?php if (isset($_SESSION['uid'])) {?>
+    fetch('admin/php_files/chat.php?action=list').then(r=>r.json()).then(data=>{
+      if(data.status=='ok'){
+        var unread = 0;
+        data.conversations.forEach(function(c){ unread += parseInt(c.unread); });
+        if(unread>0){ var el = document.getElementById('unread-count-header'); el.style.display='inline-block'; el.innerText = unread; }
+      }
+    });
+    <?php }?>
+    </script>
+
     <?php
-        $menu_items = $DB->query('SELECT sid,subcat_name,count(ads.aid) FROM tbl_subcategory LEFT JOIN ads ON tbl_subcategory.sid=ads.subcat_id WHERE show_in_header=:status  GROUP BY tbl_subcategory.sid HAVING count(ads.aid) > 0', ['status' => '1']);
-    if (isset($menu_items) && ! empty($menu_items)) {?>
+        // Soo jiido kaliya Mobile Phones iyo Computers & Laptops
+        $menu_items = $DB->query("SELECT sid, subcat_name FROM tbl_subcategory WHERE subcat_name IN ('Mobile Phones', 'Computers & Laptops')");
+        if (isset($menu_items) && ! empty($menu_items)) {
+        ?>
       <div id="menuBar" class="bg-primary">
-      <div class="container">
-        <div class="row">
-          <div class="col-md-12">
-            <ul class="menu-list">
-              <?php foreach ($menu_items as $r) {?>
-                <li><a href="sub-category.php?scid=<?php echo $r['sid']; ?>"><?php echo $r['subcat_name']; ?></a></li>
-              <?php }?>
-            </ul>
+          <div class="container">
+            <div class="row">
+              <div class="col-md-12">
+                <ul class="menu-list">
+                  <?php foreach ($menu_items as $r) {?>
+                    <li><a href="sub-category.php?scid=<?php echo $r['sid']; ?>"><?php echo $r['subcat_name']; ?></a></li>
+                  <?php }?>
+                </ul>
+              </div>
+            </div>
           </div>
-        </div>
       </div>
-    </div>
     <?php }?>

@@ -5,32 +5,52 @@
     die();
     }
     include 'admin/php_files/config.php'; // db connection
-    if (! isset($_GET['ad_id']) || ! is_numeric($_GET['ad_id'])) {
-    header('Location: ' . siteUrl);
+    $ad_id = null;
+    if (isset($_GET['ad_id']) && is_numeric($_GET['ad_id'])) {
+        $ad_id = intval($_GET['ad_id']);
+    } elseif (isset($_GET['id']) && is_numeric($_GET['id'])) {
+        $ad_id = intval($_GET['id']);
     }
-    $ad_id      = $_GET['ad_id'];
-    $single_sql = "SELECT * FROM ads
-              INNER JOIN tbl_state ON ads.ad_state=tbl_state.state_id
-              LEFT JOIN tbl_brand ON ads.brand_id=tbl_brand.bid
-              INNER JOIN tbl_city ON ads.ad_city=tbl_city.city_id WHERE ads.aid=:id";
+
+    if ($ad_id === null || $ad_id < 0) {
+        header('Location: ' . siteUrl);
+        exit;
+    }
+
+    $single_sql = "SELECT ads.*, tbl_state.state_name, tbl_city.city_name, tbl_brand.bname FROM ads
+                 LEFT JOIN tbl_state ON ads.ad_state=tbl_state.state_id
+                 LEFT JOIN tbl_brand ON ads.brand_id=tbl_brand.bid
+                 LEFT JOIN tbl_city ON ads.ad_city=tbl_city.city_id WHERE ads.aid=:id";
     $squery = $DB->query($single_sql, ['id' => $ad_id]);
-                                  // print_r($squery);
-    $title = $squery[0]['ads_title']; // dynamic title
-include 'header.php';             // include header ?>
+    if (! $squery || empty($squery)) {
+        header('Location: ' . siteUrl);
+        exit;
+    }
+    $title = isset($squery[0]['ads_title']) ? $squery[0]['ads_title'] : 'Ad Details'; // dynamic title
+include 'header.php';                                                             // include header ?>
 <div id="main-content" class="single-product-view">
     <div class="container-fluid">
        <div class="row">
-            <div class="col-sm-12">  <?php $q = "SELECT tbl_category.cid,tbl_category.cat_name FROM tbl_category JOIN ads ON ads.cat_id = tbl_category.cid WHERE ads.aid = :id";
+             <div class="col-sm-12">  <?php $q = "SELECT tbl_category.cid,tbl_category.cat_name FROM tbl_category JOIN ads ON ads.cat_id = tbl_category.cid WHERE ads.aid = :id";
                                          $cat_name                                     = $DB->query($q, ['id' => $ad_id]);
                                          $q                                            = "SELECT tbl_subcategory.sid,tbl_subcategory.subcat_name FROM tbl_subcategory JOIN ads ON ads.subcat_id = tbl_subcategory.sid WHERE ads.aid = :id";
                                          $subcat_name                                  = $DB->query($q, ['id' => $ad_id]);
                                          $q                                            = "SELECT ads_title FROM ads WHERE aid = :id";
-                                     $t                                            = $DB->single($q, ['id' => $ad_id]); ?>
+                                         $t                                            = $DB->single($q, ['id' => $ad_id]);
+                                         $cat_cid = (!empty($cat_name) && isset($cat_name[0]['cid'])) ? $cat_name[0]['cid'] : '';
+                                         $cat_cname = (!empty($cat_name) && isset($cat_name[0]['cat_name'])) ? $cat_name[0]['cat_name'] : '';
+                                         $subcat_sid = (!empty($subcat_name) && isset($subcat_name[0]['sid'])) ? $subcat_name[0]['sid'] : '';
+                                         $subcat_sname = (!empty($subcat_name) && isset($subcat_name[0]['subcat_name'])) ? $subcat_name[0]['subcat_name'] : '';
+                                         ?>
                 <ol class="breadcrumb">
                     <li><a href="<?php echo siteUrl; ?>">Home</a></li>
-                    <li><a href="category.php?cid=<?php echo $cat_name[0]['cid']; ?>"><?php echo $cat_name[0]['cat_name']; ?></a></li>
-                    <li><a href="sub-category.php?scid=<?php echo $subcat_name[0]['sid']; ?>"><?php echo $subcat_name[0]['subcat_name']; ?></a></li>
-                    <li><?php echo $t; ?></li>
+                    <?php if(!empty($cat_cid)){ ?>
+                    <li><a href="category.php?cid=<?php echo $cat_cid; ?>"><?php echo $cat_cname; ?></a></li>
+                    <?php } ?>
+                    <?php if(!empty($subcat_sid)){ ?>
+                    <li><a href="sub-category.php?scid=<?php echo $subcat_sid; ?>"><?php echo $subcat_sname; ?></a></li>
+                    <?php } ?>
+                    <li><?php echo $t ? $t : ''; ?></li>
                 </ol>
             </div> <div class="col-sm-8">
                 <div id="myCarousel" class="carousel slide single-box" data-ride="carousel">
@@ -100,7 +120,7 @@ include 'header.php';             // include header ?>
                         <div class="swiper-container">
                             <div class="swiper-wrapper">
                                 <?php foreach ($related as $row) {?>
-                                    <a href="single.php?ad_id=<?php echo $row['aid']; ?>" class="swiper-slide product-grid">
+                                    <a href="single.php?ad_id=<?php echo (int)$row['aid']; ?>" class="swiper-slide product-grid">
                                       <div class="img-wrap">
                                       <?php echo($row['to_date'] != '' && $row['to_date'] > date('Y-m-d')) ? '<small class="feature-title">Featured</small>' : ''; ?>
                                         <img class="thumbnail-img" src="post-images/<?php echo $row['featured_img']; ?>">
@@ -130,6 +150,16 @@ include 'header.php';             // include header ?>
                     <h4 class="item-title">Seller description</h4>
                     <?php
                         $seller = $DB->row("SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=" . $squery[0]['users']);
+                        if (!$seller || !is_array($seller)) {
+                            $seller = [
+                                'id' => 0,
+                                'uname' => 'Seller',
+                                'phone' => '',
+                                'show_phone' => '0',
+                                'join_date' => date('Y-m-d'),
+                                'profile_img' => ''
+                            ];
+                        }
                     ?>
                     <a href="seller_profile.php?user=<?php echo $seller['id']; ?>">
                         <?php if (empty($seller['profile_img'])) {?>

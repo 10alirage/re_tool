@@ -7,21 +7,59 @@ include '../admin/php_files/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user_id   = $_POST['user_id'] ?? '';
-    $cat       = $_POST['cat'] ?? '';
-    $subcat    = $_POST['subcat'] ?? '';
+    $cat       = $_POST['cat'] ?? $_POST['category_id'] ?? '';
+    $subcat    = $_POST['subcat'] ?? $_POST['subcategory_id'] ?? '';
     $brand     = $_POST['brand'] ?? null;
     $title     = $_POST['title'] ?? '';
-    $desc      = $_POST['desc'] ?? '';
+    $desc      = $_POST['desc'] ?? $_POST['description'] ?? '';
     $price     = $_POST['price'] ?? '';
-    $state     = $_POST['state'] ?? '';
-    $city      = $_POST['city'] ?? '';
+    $state     = $_POST['state'] ?? $_POST['state_id'] ?? '';
+    $city      = $_POST['city'] ?? $_POST['city_id'] ?? '';
     $ad_images = $_POST['ad_images'] ?? '';
 
+    // Handle image file upload if uploaded directly via multipart form
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+        $file_tmp = $_FILES['image']['tmp_name'];
+        $file_name = time() . '_' . basename($_FILES['image']['name']);
+        $target_dir = "../post-images/";
+        if (!file_exists($target_dir)) {
+            mkdir($target_dir, 0777, true);
+        }
+        $target_file = $target_dir . $file_name;
+        if (move_uploaded_file($file_tmp, $target_file)) {
+            $ad_images = $file_name;
+        }
+    } else if (isset($_FILES['ad_images']) && $_FILES['ad_images']['error'] === UPLOAD_ERR_OK) {
+        $file_tmp = $_FILES['ad_images']['tmp_name'];
+        $file_name = time() . '_' . basename($_FILES['ad_images']['name']);
+        $target_dir = "../post-images/";
+        if (!file_exists($target_dir)) {
+            mkdir($target_dir, 0777, true);
+        }
+        $target_file = $target_dir . $file_name;
+        if (move_uploaded_file($file_tmp, $target_file)) {
+            $ad_images = $file_name;
+        }
+    }
+
     if (! empty($user_id) && ! empty($title) && ! empty($price)) {
-        // Sawirka koowaad ka soo qaado liiska haddii sawiro badan la geliyo
-        $images_arr   = explode(',', rtrim($ad_images, ','));
-        $featured_img = $images_arr[0] ?? '';
-        $ads_img      = $ad_images; // Halka gawaarida/alaabta sawiradooda lagu kaydiyo
+        // Nadiifi oo ka saar URL-kasta oo dheeraad ah haddii uu soo raaco
+        $clean_img_input = trim($ad_images);
+
+        // Kala sooc sawirada haddii ay badan yihiin (comma-separated)
+        $images_arr    = explode(',', rtrim($clean_img_input, ','));
+        $first_img_raw = $images_arr[0] ?? '';
+
+        // Isticmaal basename si loo hubiyo in magaca saafi ah oo kaliya (tusaale: file.jpg) la keydiyo
+        $featured_img = basename($first_img_raw);
+
+        $processed_images = [];
+        foreach ($images_arr as $img) {
+            if (! empty(trim($img))) {
+                $processed_images[] = basename(trim($img));
+            }
+        }
+        $ads_img = implode(',', $processed_images);
 
         // Galiya xogta miiska 'ads' adigoo adeegsanaya tiirarkaaga saxda ah
         $sql = "INSERT INTO ads (ads_title, ads_img, featured_img, description, price, ads_date, cat_id, subcat_id, brand_id, users, ad_state, ad_city, ads_status)
@@ -57,3 +95,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
     echo json_encode(["status" => "error", "message" => "Invalid request method"]);
 }
+

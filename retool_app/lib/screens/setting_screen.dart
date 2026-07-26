@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import '../config.dart';
+import '../services/auth_service.dart';
+import 'login_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final String? userIdParam;
@@ -18,8 +20,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String newPass = '';
   String conPass = '';
   String userId = '';
+  bool isLoading = true;
+  bool isSaving = false;
 
-  final String apiUrl = "http://10.170.147.15/RE_TOOL/api/settings_api.php";
+  final String apiUrl = "${AppConfig.apiUrl}/settings_api.php";
 
   @override
   void initState() {
@@ -29,58 +33,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> loadUserAndSettings() async {
     try {
-      String storedUid = '';
+      String activeUid = '';
 
       if (widget.userIdParam != null && widget.userIdParam!.isNotEmpty) {
-        storedUid = widget.userIdParam!;
+        activeUid = widget.userIdParam!;
       }
 
-      final prefs = await SharedPreferences.getInstance();
-      if (storedUid.isEmpty) storedUid = prefs.getString('user_id') ?? '';
-      if (storedUid.isEmpty) storedUid = prefs.getString('id') ?? '';
-      if (storedUid.isEmpty) storedUid = prefs.getString('uid') ?? '';
-      if (storedUid.isEmpty) storedUid = prefs.getString('userID') ?? '';
-
-      if (storedUid.isEmpty) {
-        final keys = prefs.getKeys();
-        for (String key in keys) {
-          final val = prefs.getString(key);
-          if (val != null && val.contains('{')) {
-            try {
-              final parsed = json.decode(val);
-              if (parsed is Map) {
-                var foundId =
-                    parsed['id'] ?? parsed['user_id'] ?? parsed['uid'];
-                if (foundId != null) {
-                  storedUid = foundId.toString();
-                  break;
-                }
-              }
-            } catch (e) {}
-          }
+      if (activeUid.isEmpty) {
+        final storedUidInt = await AuthService.getUserId();
+        if (storedUidInt != null && storedUidInt > 0) {
+          activeUid = storedUidInt.toString();
         }
       }
 
-      if (storedUid.isNotEmpty) {
-        String cleanUid = storedUid.trim();
-        setState(() {
-          userId = cleanUid;
-        });
-        await fetchSettings(cleanUid);
-      } else {
-        setState(() {
-          userId = '1';
-        });
+      if (activeUid.isEmpty) {
+        activeUid = '1';
       }
+
+      setState(() {
+        userId = activeUid;
+      });
+
+      await fetchSettings(activeUid);
     } catch (e) {
-      debugPrint('Error loading user data: $e');
+      debugPrint('Error loading user settings: $e');
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
   Future<void> fetchSettings(String uid) async {
     try {
-      if (double.tryParse(uid) == null) return;
-
       final response = await http.get(
         Uri.parse('$apiUrl?action=get_settings&user_id=$uid'),
       );
@@ -88,12 +72,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final data = json.decode(response.body);
         if (data['status'] == 'success') {
           setState(() {
-            showPhone = data['show_phone'] == '1';
+            showPhone = (data['show_phone'] == '1' || data['show_phone'] == 1);
+            isLoading = false;
+          });
+        } else {
+          setState(() {
+            isLoading = false;
           });
         }
+      } else {
+        setState(() {
+          isLoading = false;
+        });
       }
     } catch (error) {
       debugPrint('Error fetching settings: $error');
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -124,6 +120,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
 
+    setState(() {
+      isSaving = true;
+    });
+
     try {
       var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
       request.fields['action'] = 'change_password';
@@ -134,6 +134,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       var streamedResponse = await request.send();
       var response = await http.Response.fromStream(streamedResponse);
       var data = json.decode(response.body);
+
+      setState(() {
+        isSaving = false;
+      });
 
       if (data['status'] == 'success') {
         showAlert(
@@ -146,12 +150,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
           conPass = '';
         });
       } else {
-        showAlert('Cilad Real Ah', data['message'] ?? 'Waa qalad');
+        showAlert('Cilad', data['message'] ?? 'Qalad ayaa dhacay.');
       }
     } catch (error) {
+      setState(() {
+        isSaving = false;
+      });
       debugPrint('Error password reset: $error');
       showAlert('Cilad', 'Waxaa dhacay error dhanka network-ka ah.');
     }
+  }
+
+  Future<void> handleDeactivateAccount() async {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Deactivate account and forget me'),
+        content: const Text(
+          'Ma ziirbaa in aad rabto in aad de-activate gareeyso account-kaaga? Waxaan meel kale dib looma soo celin karo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('CANCEL'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () async {
+              Navigator.pop(context);
+              try {
+                var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
+                request.fields['action'] = 'deactivate';
+                request.fields['user_id'] = userId;
+                await request.send();
+
+                await AuthService.logout();
+                if (mounted) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (context) => LoginScreen()),
+                    (route) => false,
+                  );
+                }
+              } catch (e) {
+                showAlert('Cilad', 'Deactivation failed: $e');
+              }
+            },
+            child: const Text('DEACTIVATE', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   void showAlert(String title, String message) {
@@ -175,108 +223,149 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF131F3D),
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF222222)),
+        iconTheme: const IconThemeData(color: Colors.white),
         title: const Text(
           'Settings',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF222222),
+            color: Colors.white,
           ),
         ),
       ),
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  margin: const EdgeInsets.only(bottom: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE7E7E7)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Show my phone number on my ads',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF333333),
-                          ),
-                        ),
-                      ),
-                      Switch(
-                        activeTrackColor: const Color(0xFF126885),
-                        inactiveTrackColor: const Color(0xFFCCCCCC),
-                        value: showPhone,
-                        onChanged: togglePhoneSwitch,
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFEEEEEE)),
-                  ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF131F3D)))
+          : SafeArea(
+              child: GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Change Password',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF444444),
+                      // 1. Phone Visibility Toggle Box
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE7E7E7)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Show my phone number on my ads',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF333333),
+                                ),
+                              ),
+                            ),
+                            Switch(
+                              activeTrackColor: const Color(0xFF2E76B9),
+                              inactiveTrackColor: const Color(0xFFCCCCCC),
+                              value: showPhone,
+                              onChanged: togglePhoneSwitch,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        'Current Password',
-                        true,
-                        (val) => currPass = val,
+
+                      // 2. Change Password Box
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFEEEEEE)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Change Password',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF444444),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            _buildTextField(
+                              'Current Password',
+                              true,
+                              (val) => currPass = val,
+                            ),
+                            _buildTextField(
+                              'New Password',
+                              true,
+                              (val) => newPass = val,
+                            ),
+                            _buildTextField(
+                              'Confirm New Password',
+                              true,
+                              (val) => conPass = val,
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 52,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2E76B9),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                onPressed: isSaving ? null : handleChangePassword,
+                                child: isSaving
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'CHANGE PASSWORD',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      _buildTextField(
-                        'New Password',
-                        true,
-                        (val) => newPass = val,
-                      ),
-                      _buildTextField(
-                        'Confirm New Password',
-                        true,
-                        (val) => conPass = val,
-                      ),
-                      const SizedBox(height: 10),
+
+                      // 3. Deactivate Account Button (Matching Website)
                       SizedBox(
                         width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF337AB7),
+                        height: 48,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.red),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          onPressed: handleChangePassword,
+                          onPressed: handleDeactivateAccount,
                           child: const Text(
-                            'CHANGE PASSWORD',
+                            'Deactivate account and forget me',
                             style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -284,11 +373,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 

@@ -1,0 +1,55 @@
+Time : 23:25:24
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Mobiles%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 23:25:10
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%books%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 23:24:04
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Cars%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 23:11:22
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 23:08:36
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 20:39:49
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT count(ads.aid) as count FROM ads WHERE ads.ads_title LIKE "%Cars%" AND ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0
+
+Time : 19:58:50
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 19:05:09
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 19:02:28
+SQLSTATE[42S02]: Base table or view not found: 1146 Table 'ads.reports' doesn't exist
+Raw SQL : INSERT INTO reports (post_id, user_id, report_reason, report_desc, report_date)
+        VALUES (:pid, :uid, :reason, :rdesc, :rdate)
+
+Time : 18:57:35
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 18:57:35
+SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+Raw SQL : SELECT tbl_ui_login.id,tbl_ui_login.uname,tbl_ui_login.phone,tbl_ui_login.show_phone,tbl_ui_login.join_date,tbl_ui_login.profile_img,tbl_state.state_name,tbl_city.city_name FROM tbl_ui_login LEFT JOIN tbl_state ON tbl_state.state_id = tbl_ui_login.state_id LEFT JOIN tbl_city ON tbl_city.city_id = tbl_ui_login.city_id WHERE id=
+
+Time : 18:07:56
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 18:07:52
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+
+Time : 18:07:44
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

@@ -20,7 +20,7 @@ if ($conn->connect_error) {
 }
 
 // Waxaan halkan ku dhex daayay $base_url-kaaga rasmiga ah
-$base_url = "http://10.210.243.15/re_tool/";
+$base_url = "http://10.0.2.2/RE_TOOL/";
 
 $response = [
     "success"    => true,

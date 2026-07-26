@@ -33,6 +33,7 @@ if(isset($_POST['Ulogin'])){
                 $_SESSION['state'] = $row['state_id'];
                 $_SESSION['city'] = $row['city_id'];
             }
+            session_regenerate_id(true);
             $success = json_encode(array('success'=>'Success!'));
             echo $success; exit;
 

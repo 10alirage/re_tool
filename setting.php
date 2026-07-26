@@ -1,27 +1,27 @@
-<?php 
-if(!session_id()){ session_start(); } // check session started 
-if(!isset($_SESSION['uid'])){  // check session exists
-  header("Location: ".siteUrl);
-}
-if(!file_exists('admin/php_files/config.php')){
+<?php
+    if (! session_id()) {session_start();} // check session started
+    if (! isset($_SESSION['uid'])) {       // check session exists
+    header("Location: " . siteUrl);
+    }
+    if (! file_exists('admin/php_files/config.php')) {
     header('Location: install/');
     die();
-  }
-include 'admin/php_files/config.php'; // db connection
+    }
+    include 'admin/php_files/config.php'; // db connection
 
-$title = $DB->single('SELECT site_title FROM tbl_settings'); // fetch title
-$title = $_SESSION['username'].' | '.$title; // dynamic title
+    $title = $DB->single('SELECT site_title FROM tbl_settings'); // fetch title
+    $title = $_SESSION['username'] . ' | ' . $title;             // dynamic title
 
-include 'header.php';  // include header
+    include 'header.php'; // include header
 
-$shownum = "SELECT * FROM tbl_ui_login WHERE id='{$_SESSION['uid']}'";
-$numquery = $DB->query($shownum) or die('Query Failed');
-//$numrow = $numquery->fetch_assoc();
+    $shownum  = "SELECT * FROM tbl_ui_login WHERE id='{$_SESSION['uid']}'";
+    $numquery = $DB->query($shownum) or die('Query Failed');
+    //$numrow = $numquery->fetch_assoc();
 
 ?>
 <?php
-    $uid = $_SESSION['uid'];
-    $result = $DB->query('SELECT show_phone FROM tbl_ui_login WHERE id=:id',array('id'=>$uid));
+    $uid    = $_SESSION['uid'];
+    $result = $DB->query('SELECT show_phone FROM tbl_ui_login WHERE id=:id', ['id' => $uid]);
 ?>
 <div id="main-content">
     <div class="container">
@@ -37,11 +37,11 @@ $numquery = $DB->query($shownum) or die('Query Failed');
                     <div class="show-no1"><b>Show my phone number on my ads</b>
                         <span style="float: right;">
                             <label class="switch">
-                                <?php if($result[0]['show_phone'] == '1'){ ?>
+                                <?php if ($result[0]['show_phone'] == '1') {?>
                                     <input type="checkbox" name="check" id="showMyNo" checked="checked" />
-                                <?php }else{ ?>
+                                <?php } else {?>
                                     <input type="checkbox" name="check" id="showMyNo">
-                                <?php } ?>
+                                <?php }?>
                                 <span class="slider round"></span>
                             </label>
                         </span>
@@ -85,6 +85,6 @@ $numquery = $DB->query($shownum) or die('Query Failed');
         </div>
     </div>
 </div>
-<?php include('footer.php');?>
+<?php include 'footer.php'; ?>
 </body>
 </html>

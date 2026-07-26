@@ -1,18 +1,28 @@
 <?php
     if (! session_id()) {session_start();} //check session start
-    if (! isset($_GET['id']) || $_GET['id'] == '' || ! is_numeric($_GET['id'])) {
-    header('Location: ' . siteUrl);
-}?>
-<?php
     if (! file_exists('admin/php_files/config.php')) {
     header('Location: install/');
     die();
     }
-include 'admin/php_files/config.php'; ?>
-<?php
-    $pid    = $_GET['id'];
+    include 'admin/php_files/config.php';
+
+    if (! isset($_SESSION['uid']) || empty($_SESSION['uid'])) {
+    header('Location: ' . siteUrl);
+    exit;
+    }
+
+    if (! isset($_GET['id']) || $_GET['id'] == '' || ! is_numeric($_GET['id'])) {
+    header('Location: ' . siteUrl);
+    exit;
+    }
+
+    $pid    = intval($_GET['id']);
     $result = $DB->query('SELECT * FROM ads WHERE aid=:id', ['id' => $pid]);
-    $title  = $result['0']['ads_title'];
+    if (empty($result)) {
+    header('Location: ' . siteUrl);
+    exit;
+    }
+    $title = isset($result[0]['ads_title']) ? $result[0]['ads_title'] : 'Edit Post';
 ?>
  <?php include 'header.php'; ?>
 <link rel="stylesheet" href="assets/css/multi-form.css">

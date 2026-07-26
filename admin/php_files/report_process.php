@@ -22,7 +22,8 @@ if (isset($_POST['submit_report'])) {
 
     if ($result) {
         // Dib ugu celi bogga ad-ka markay guulaysato
-        header("Location: ../../single.php?ad_id=" . $ad_id);
+        header("Location: ../../single.php?ad_id=" . (int)$ad_id);
+        exit;
     } else {
         echo "Waxaa dhacay khalad xagga database-ka ah.";
     }

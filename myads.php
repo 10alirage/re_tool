@@ -1,17 +1,18 @@
 <?php
     if (! session_id()) {session_start();} // check session started
-    if (! isset($_SESSION['uid'])) {       // check session exists
-    header("Location: " . siteUrl);
-    }
     if (! file_exists('admin/php_files/config.php')) {
-
-    header("Location: " . $siteUrl . "login.php");
+    header("Location: install/");
     die();
     }
     include 'admin/php_files/config.php'; // db connection
 
-    $title = $DB->single('SELECT site_title FROM tbl_settings'); // fetch title
-    $title = $_SESSION['username'] . ' | ' . $title;             // dynamic title
+    if (! isset($_SESSION['uid']) || empty($_SESSION['uid'])) { // check session exists
+    header("Location: " . siteUrl);
+    exit;
+    }
+
+    $title = $DB->single('SELECT site_title FROM tbl_settings');                               // fetch title
+    $title = (isset($_SESSION['username']) ? $_SESSION['username'] : 'User') . ' | ' . $title; // dynamic title
 
     include 'header.php'; // include header
 ?>

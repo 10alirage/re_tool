@@ -49,7 +49,7 @@
                                             <tr>
                                                 <td><?php echo $row['report_id']; ?></td>
                                                 <td>
-                                                    <a href="../single.php?ad_id=<?php echo $row['post_id']; ?>" target="_blank">
+                                                    <a href="../single.php?ad_id=<?php echo (int)$row['post_id']; ?>" target="_blank">
                                                         <?php echo $row['ads_title']; ?>
                                                     </a>
                                                 </td>

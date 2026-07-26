@@ -1,4 +1,4 @@
-<?php 
+<?php
 include 'admin/php_files/config.php';
 session_start();
 
@@ -8,6 +8,4 @@ session_unset();
 /*destroy the session*/
 session_destroy();
 
-header("Location: ".siteUrl);
-
-?>
+header("Location: " . siteUrl);

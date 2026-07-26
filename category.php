@@ -149,7 +149,7 @@ include 'header.php'; // include header ?>
                       if(isset($products) && !empty($products)){ ?>
                           <?php foreach($products as $showrow){ ?>
                             <div class="col-md-4 col-sm-6">
-                            <a href="single.php?ad_id=<?php echo $showrow['aid'];?>" class="product-grid">
+                            <a href="single.php?ad_id=<?php echo (int)$showrow['aid'];?>" class="product-grid">
                               <div class="img-wrap">
                               <?php echo ($showrow['to_date'] != '' && $showrow['to_date'] > date('Y-m-d')) ? '<small class="feature-title">Featured</small>' : ''; ?>
                                 <img class="thumbnail-img" src="post-images/<?php echo $showrow['featured_img']; ?>">

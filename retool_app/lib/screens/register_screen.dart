@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import '../config.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -28,7 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _fetchStates() async {
     try {
       final response = await http.get(
-        Uri.parse('http://10.0.2.2/re_tool/api/get_cities.php?get_states=1'),
+        Uri.parse(AppConfig.statesUrl),
       );
       if (response.statusCode == 200) {
         // Waxaan ku darnay hubin ah haddii ay xogtu tahay liis
@@ -47,7 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       final response = await http.get(
         Uri.parse(
-          'http://10.0.2.2/re_tool/api/get_cities.php?state_id=$stateId',
+          '${AppConfig.citiesUrl}?state_id=$stateId',
         ),
       );
       if (response.statusCode == 200) {
@@ -74,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://10.0.2.2/re_tool/api/api_register.php'),
+        Uri.parse('${AppConfig.apiUrl}/api_register.php'),
         body: {
           'uname': _nameController.text,
           'password': _passController.text,

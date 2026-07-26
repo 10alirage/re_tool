@@ -9,6 +9,8 @@ import 'login_screen.dart';
 import 'setting_screen.dart';
 import 'my_ads_screen.dart';
 import 'add_post_screen.dart';
+import 'category_products_screen.dart';
+import 'conversations_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -99,6 +101,21 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(color: Colors.white, fontSize: 18),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          if (isLoggedIn)
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ConversationsListScreen(),
+                  ),
+                );
+              },
+              tooltip: 'Fariimaha',
+            ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -246,25 +263,40 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ),
                                       );
                                     } else if (value == 'profile') {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              const EditProfileScreen(
-                                                userId: '1',
-                                              ),
-                                        ),
-                                      );
+                                      final uid = await AuthService.getUserId();
+                                      if (mounted) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                EditProfileScreen(
+                                                  userId: uid?.toString() ?? '1',
+                                                ),
+                                          ),
+                                        );
+                                      }
                                     } else if (value == 'settings') {
-                                      // Halkaan ayaa la saxay iyadoo la gelinayo userId
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              SettingsScreen(userIdParam: '1'),
-                                        ),
-                                      );
-                                    } else if (value == 'logout') {
+                                      final uid = await AuthService.getUserId();
+                                      if (mounted) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                SettingsScreen(
+                                                  userIdParam: uid?.toString() ?? '1',
+                                                ),
+                                          ),
+                                        );
+                                      }
+                                     } else if (value == 'messages') {
+                                       Navigator.push(
+                                         context,
+                                         MaterialPageRoute(
+                                           builder: (context) =>
+                                               const ConversationsListScreen(),
+                                         ),
+                                       );
+                                     } else if (value == 'logout') {
                                       await AuthService.logout();
                                       setState(() {
                                         isLoggedIn = false;
@@ -418,7 +450,35 @@ class _HomeScreenState extends State<HomeScreen> {
                         // SELL BUTTON
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () {},
+                            onPressed: () async {
+                              if (isLoggedIn) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const AddPostScreen(),
+                                  ),
+                                );
+                              } else {
+                                final result = await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginScreen(),
+                                  ),
+                                );
+                                if (result == true) {
+                                  await checkLoginStatus();
+                                  if (mounted) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const AddPostScreen(),
+                                      ),
+                                    );
+                                  }
+                                }
+                              }
+                            },
                             icon: const Icon(
                               Icons.camera_alt,
                               color: Colors.white,
@@ -466,9 +526,14 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 10),
 
               // CATEGORIES LIST
+              // CATEGORIES LIST
               SizedBox(
-                height: 140,
+                height: 125, // Waan yareeyay dhererka si uu u qurux badnaado
                 child: ListView.builder(
+                  // Kani wuxuu siinayaa awood uu si jilicsan ugu jiidmo (sida iPhone-ka)
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   itemCount: categories.length,
@@ -476,53 +541,67 @@ class _HomeScreenState extends State<HomeScreen> {
                     final cat = categories[index];
                     String catImg = cat['img'] ?? '';
 
-                    return Container(
-                      width: 160,
-                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: catImg.isNotEmpty
-                                  ? Image.network(
-                                      "${AppConfig.categoryImgPath}/$catImg",
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (c, e, s) => const Icon(
+                    return InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CategoryProductsScreen(
+                              categoryId: cat['id'].toString(),
+                              categoryName: cat['name'].toString(),
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width:
+                            110, // Balaca ayaan ka dhigay 110 (markii hore 160 ayuu ahaa)
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: catImg.isNotEmpty
+                                    ? Image.network(
+                                        "${AppConfig.categoryImgPath}/$catImg",
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (c, e, s) => const Icon(
+                                          Icons.category,
+                                          size: 40,
+                                          color: Color(0xFF131F3D),
+                                        ),
+                                      )
+                                    : const Icon(
                                         Icons.category,
                                         size: 40,
                                         color: Color(0xFF131F3D),
                                       ),
-                                    )
-                                  : const Icon(
-                                      Icons.category,
-                                      size: 40,
-                                      color: Color(0xFF131F3D),
-                                    ),
-                            ),
-                          ),
-                          Container(
-                            width: double.infinity,
-                            color: const Color(0xFF2E76B9),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Text(
-                              cat['name'] ?? 'Category',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
                               ),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
+                            Container(
+                              width: double.infinity,
+                              color: const Color(0xFF2E76B9),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                cat['name'] ?? 'Category',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -613,10 +692,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     child: mainImg.isNotEmpty
                                         ? Image.network(
-                                            "${AppConfig.postImgPath}/$mainImg",
+                                            // Tijaabi adigoo si toos ah u gelinaya magac sax ah oo ka mid ah kan folder-kaaga ku jira si aad u hubiso in UI-gu shaqeynayo
+                                            // Tusaale: "${AppConfig.postImgPath}/1612012161957_car_img1.jpg"
+                                            mainImg.toString().startsWith(
+                                                  'http',
+                                                )
+                                                ? mainImg
+                                                : "${AppConfig.postImgPath}/$mainImg",
+
                                             fit: BoxFit.cover,
                                             errorBuilder:
                                                 (context, error, stackTrace) {
+                                                  // Halkan fiiri waxa uu Console-ka ku siiyo magaca ahaan
+                                                  print(mainImg);
+
                                                   return const Center(
                                                     child: Icon(
                                                       Icons.broken_image,
