@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../services/auth_service.dart';
 import '../services/chat_service.dart';
+import '../services/favorite_service.dart';
 import 'chat_detail_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -57,6 +59,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         errorMessage = 'Khadka ayaa xun ama server-ka ayaa degan.';
         isLoading = false;
       });
+    }
+  }
+
+  Future<void> _makePhoneCall() async {
+    final userId = await AuthService.getUserId();
+    if (userId == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fadlan gal (Login) si aad u wacdo iibiyaha.'),
+        ),
+      );
+      return;
+    }
+
+    final phone = seller?['phone']?.toString().trim() ?? '';
+    if (phone.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Nambarka taleefanka iibiyaha ma jiro.'),
+        ),
+      );
+      return;
+    }
+
+    final Uri phoneUri = Uri.parse('tel:$phone');
+
+    try {
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(phoneUri);
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Taleefanku ma awoodo inuu furo nambarka ($phone).'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cillad ayaa dhacday marka la furayay barnaamijka wicitaanka.'),
+        ),
+      );
     }
   }
 
@@ -290,6 +338,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         backgroundColor: const Color(0xFF131F3D),
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          ValueListenableBuilder<Set<int>>(
+            valueListenable: FavoriteService.favoriteIdsNotifier,
+            builder: (context, favIds, child) {
+              final int adId = int.tryParse(widget.adId) ?? 0;
+              final bool isFav = favIds.contains(adId);
+              return IconButton(
+                icon: Icon(
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? Colors.red : Colors.white,
+                ),
+                onPressed: () {
+                  FavoriteService.toggleFavorite(context, widget.adId);
+                },
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -469,7 +535,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _makePhoneCall,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2ECC71),
                         shape: RoundedRectangleBorder(

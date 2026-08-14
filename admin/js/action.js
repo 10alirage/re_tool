@@ -208,6 +208,26 @@ $(document).ready(function(){
         });
     });
 
+    $(document).on('click', '.verifyStudent', function(){
+        var id = $(this).attr('data-user');
+        var status = $(this).attr('data-status');
+        $('.panel.panel-default').append('<div class="loader"></div>');
+        $.ajax({
+            url: 'php_files/user.php',
+            method: 'POST',
+            data: {verifyStudent:1, user:id, status:status},
+            success:function(data){
+                var data = $.trim(data);
+                if(data == 'true'){
+                    window.setTimeout(function(){location.reload()},1000);
+                } else {
+                    alert('Error: ' + data);
+                }
+            }
+        });
+    });
+
+
 
 //========================
 //Script For Categories START

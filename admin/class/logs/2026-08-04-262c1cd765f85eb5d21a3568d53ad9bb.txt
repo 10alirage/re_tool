@@ -1,0 +1,23 @@
+Time : 08:29:01
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5
+
+Time : 08:26:52
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5
+
+Time : 08:26:36
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5
+
+Time : 08:26:21
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5
+
+Time : 08:25:36
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5
+
+Time : 08:25:17
+SQLSTATE[HY093]: Invalid parameter number
+Raw SQL : SELECT * FROM tbl_ui_login WHERE uname LIKE :search OR student_id LIKE :search OR id LIKE :search OR email LIKE :search OR phone LIKE :search ORDER BY id DESC LIMIT 0,5

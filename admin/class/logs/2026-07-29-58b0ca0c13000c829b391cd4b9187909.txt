@@ -1,0 +1,2 @@
+Time : 17:26:18
+SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

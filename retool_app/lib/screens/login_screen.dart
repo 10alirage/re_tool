@@ -29,7 +29,10 @@ class _LoginScreenState extends State<LoginScreen> {
         _passwordController.text.trim(),
       );
 
-      if (result['status'] == 'success' || result['success'] == true) {
+      bool isSuccess =
+          (result['status'] == 'success' || result['success'] == true);
+
+      if (isSuccess) {
         // Halkan waxaa laga helayaa xogta user-ka ee PHP soo celiyay
         var userData = result['user'];
 
@@ -46,9 +49,18 @@ class _LoginScreenState extends State<LoginScreen> {
           Navigator.pop(context, true);
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? "Login wuu fashilmay")),
-        );
+        String msg =
+            result['message'] ??
+            "Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Fadlan sug ilaa Admin-ku ka ansixiyo.";
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(msg),
+              backgroundColor: Colors.redAccent,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
       }
     } catch (e) {
       ScaffoldMessenger.of(
@@ -83,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              'Welcome Back to Retool',
+              'Welcome to Retool JUST',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,

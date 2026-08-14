@@ -5,6 +5,17 @@ include 'config.php';
 
 if(isset($_POST['postSubmit'])){
 
+    $uid = $_SESSION['uid'];
+    $user_ver = $DB->single('SELECT is_verified FROM tbl_ui_login WHERE id=:uid', ['uid' => $uid]);
+    if($user_ver != '1'){
+        die('Account-kaaga waa Pending Verification. Admin-ku weli ma ansixin aqoonsigaaga ardaynimo. Ma dhajin kartid post cusub.');
+    }
+
+    $sub_count = $DB->single("SELECT COUNT(*) FROM tbl_subscriptions WHERE user_id = :uid AND status = 'active' AND expiry_date >= NOW()", ['uid' => $uid]);
+    if(intval($sub_count) == 0){
+        die('Rukumashadaada sanadlaha ah waa dhacday ama ma shaqaynayso. Fadlan bixi khidmadda sanadlaha ah ($2.00) si aad post cusub u samayso.');
+    }
+
     if(!isset($_POST['cat']) || empty($_POST['cat'])){
         die('Select Category');
     }elseif(!isset($_POST['subcat']) || empty($_POST['subcat'])){

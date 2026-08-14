@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config.dart';
+import '../services/favorite_service.dart';
 import 'product_detail_screen.dart';
+
+
 
 class CategoryProductsScreen extends StatefulWidget {
   final String categoryId;
@@ -118,6 +121,13 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               itemCount: products.length,
               itemBuilder: (context, index) {
                 final product = products[index];
+                final bool isFeatured = product['is_featured'] == true ||
+                    product['isfeatured'] == true ||
+                    product['is_featured'] == 1 ||
+                    product['isfeatured'] == 1 ||
+                    product['is_featured'] == '1' ||
+                    product['isfeatured'] == '1';
+
                 return InkWell(
                   onTap: () {
                     Navigator.push(
@@ -138,17 +148,89 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Container(
-                            width: double.infinity,
-                            child: Image.network(
-                              product['image'],
-                              fit: BoxFit.cover,
-                              errorBuilder: (c, e, s) => const Icon(
-                                Icons.broken_image,
-                                size: 45,
-                                color: Colors.grey,
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                height: double.infinity,
+                                child: Image.network(
+                                  product['image'],
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) => const Icon(
+                                    Icons.broken_image,
+                                    size: 45,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               ),
-                            ),
+                              if (isFeatured)
+                                Positioned(
+                                  top: 6,
+                                  left: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[800],
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.star,
+                                          size: 11,
+                                          color: Colors.white,
+                                        ),
+                                        SizedBox(width: 3),
+                                        Text(
+                                          'FEATURED',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: ValueListenableBuilder<Set<int>>(
+                                  valueListenable:
+                                      FavoriteService.favoriteIdsNotifier,
+                                  builder: (context, favIds, child) {
+                                    final int adId = int.tryParse(
+                                            (product['id'] ?? product['aid'] ?? '')
+                                                .toString()) ??
+                                        0;
+                                    final bool isFav = favIds.contains(adId);
+                                    return GestureDetector(
+                                      onTap: () {
+                                        FavoriteService.toggleFavorite(
+                                            context, adId);
+                                      },
+                                      child: CircleAvatar(
+                                        radius: 14,
+                                        backgroundColor: Colors.white,
+                                        child: Icon(
+                                          isFav
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color:
+                                              isFav ? Colors.red : Colors.grey,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Padding(

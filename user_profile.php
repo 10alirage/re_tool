@@ -54,8 +54,17 @@
     </div>
     <div class="col-md-9">
       <div class="single-box">
-        <h3 class="name"><?php echo $result[0]['uname'] ?></h3>
-        <p><?php echo $result[0]['aboutme']; ?></p>
+        <h3 class="name" style="display: inline-block; margin-right: 10px;"><?php echo htmlspecialchars($result[0]['uname']); ?></h3>
+        <?php if (isset($result[0]['is_verified']) && $result[0]['is_verified'] == 1) { ?>
+            <span class="label label-success" style="font-size: 13px; vertical-align: middle;"><i class="fa fa-check-circle"></i> Waa La Ansixiyay (Verified)</span>
+        <?php } else { ?>
+            <span class="label label-warning" style="font-size: 13px; vertical-align: middle;"><i class="fa fa-clock-o"></i> Sugaya Ansixin (Pending Verification)</span>
+        <?php } ?>
+        <p style="margin-top: 8px;">
+            <strong>Student ID:</strong> 
+            <span class="label label-default" style="font-size: 13px; background-color: #6c757d;"><?php echo !empty($result[0]['student_id']) ? htmlspecialchars($result[0]['student_id']) : 'N/A'; ?></span>
+        </p>
+        <p><?php echo htmlspecialchars($result[0]['aboutme']); ?></p>
         <br>
         <div class="product-list row">
           <?php

@@ -10,6 +10,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _studentIdController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -23,6 +24,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void initState() {
     super.initState();
     _fetchStates();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _studentIdController.dispose();
+    _passController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    super.dispose();
   }
 
   // Soo xaraynta States
@@ -64,23 +75,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   // Shaqada Diiwaangelinta
   Future<void> _register() async {
-    if (_nameController.text.isEmpty ||
+    if (_nameController.text.trim().isEmpty ||
+        _studentIdController.text.trim().isEmpty ||
+        _emailController.text.trim().isEmpty ||
+        _passController.text.isEmpty ||
         _selectedState == null ||
         _selectedCity == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Fadlan buuxi dhammaan xogta!")));
+      ).showSnackBar(const SnackBar(content: Text("Fadlan buuxi dhammaan xogta oo uu ku jiro Student ID-ga!")));
       return;
     }
 
     try {
       final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/api_register.php'),
+        Uri.parse(AppConfig.registerUrl),
         body: {
-          'uname': _nameController.text,
+          'uname': _nameController.text.trim(),
+          'student_id': _studentIdController.text.trim(),
           'password': _passController.text,
-          'phone': _phoneController.text,
-          'email': _emailController.text,
+          'phone': _phoneController.text.trim(),
+          'email': _emailController.text.trim(),
           'state_id': _selectedState,
           'city_id': _selectedCity,
         },
@@ -89,12 +104,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       var result = json.decode(response.body);
       if (result['status'] == 'success') {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Account-kaaga waa la sameeyay!")),
+          SnackBar(
+            content: Text(result['message'] ?? "Account-kaaga waa la sameeyay! Wuxuu ku jiraa ansixin (Pending Verification)."),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 4),
+          ),
         );
         Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? "Khalad ayaa dhacay")),
+          SnackBar(
+            content: Text(result['message'] ?? "Khalad ayaa dhacay"),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     } catch (e) {
@@ -107,34 +129,47 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Sign Up")),
+      appBar: AppBar(title: const Text("Sign Up")),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             TextField(
               controller: _nameController,
-              decoration: InputDecoration(labelText: "Full name"),
+              decoration: const InputDecoration(labelText: "Full name"),
             ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _studentIdController,
+              decoration: const InputDecoration(
+                labelText: "Student ID (e.g. C120101)",
+                hintText: "Enter your university Student ID",
+              ),
+            ),
+            const SizedBox(height: 10),
             TextField(
               controller: _passController,
-              decoration: InputDecoration(labelText: "Password"),
+              decoration: const InputDecoration(labelText: "Password"),
               obscureText: true,
             ),
+            const SizedBox(height: 10),
             TextField(
               controller: _phoneController,
-              decoration: InputDecoration(labelText: "Mobile No."),
+              decoration: const InputDecoration(labelText: "Mobile No."),
               keyboardType: TextInputType.phone,
             ),
+            const SizedBox(height: 10),
             TextField(
               controller: _emailController,
-              decoration: InputDecoration(labelText: "Email address"),
+              decoration: const InputDecoration(labelText: "Email address"),
+              keyboardType: TextInputType.emailAddress,
             ),
+            const SizedBox(height: 10),
 
             // State Dropdown
             DropdownButtonFormField<String>(
-              decoration: InputDecoration(labelText: "State"),
-              hint: Text("Select State..."),
+              decoration: const InputDecoration(labelText: "State"),
+              hint: const Text("Select State..."),
               value: _selectedState,
               items: _states
                   .map(
@@ -153,11 +188,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 });
               },
             ),
+            const SizedBox(height: 10),
 
             // City Dropdown
             DropdownButtonFormField<String>(
-              decoration: InputDecoration(labelText: "City"),
-              hint: Text("Select City..."),
+              decoration: const InputDecoration(labelText: "City"),
+              hint: const Text("Select City..."),
               value: _selectedCity,
               items: _cities
                   .map(
@@ -170,13 +206,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               onChanged: (val) => setState(() => _selectedCity = val),
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 25),
             ElevatedButton(
               onPressed: _register,
-              child: Text("Create Account"),
               style: ElevatedButton.styleFrom(
-                minimumSize: Size(double.infinity, 50),
+                minimumSize: const Size(double.infinity, 50),
               ),
+              child: const Text("Create Account"),
             ),
           ],
         ),

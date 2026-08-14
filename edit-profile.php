@@ -16,7 +16,7 @@
 
     include 'header.php'; // include header
     $uid    = $_SESSION['uid'];
-    $result = $DB->query("SELECT id,uname,email,aboutme,phone,state_id,city_id,profile_img FROM tbl_ui_login WHERE tbl_ui_login.id=:uid", ['uid' => $uid]);
+    $result = $DB->query("SELECT id,uname,student_id,is_verified,email,aboutme,phone,state_id,city_id,profile_img FROM tbl_ui_login WHERE tbl_ui_login.id=:uid", ['uid' => $uid]);
 ?>
 <div id="main-content">
   <div class="container">
@@ -44,11 +44,23 @@
 
           <div class="form-group">
             <p><label>Your Name</label></p>
-            <input type="text" name="u_name" class="form-control" value="<?php echo $result[0]['uname']; ?>">
+            <input type="text" name="u_name" class="form-control" value="<?php echo htmlspecialchars($result[0]['uname']); ?>">
+          </div>
+          <div class="form-group">
+            <p><label>Student ID</label></p>
+            <input type="text" class="form-control" value="<?php echo !empty($result[0]['student_id']) ? htmlspecialchars($result[0]['student_id']) : 'N/A'; ?>" disabled />
+          </div>
+          <div class="form-group">
+            <p><label>Verification Status</label></p>
+            <?php if (isset($result[0]['is_verified']) && $result[0]['is_verified'] == 1) { ?>
+                <span class="label label-success" style="font-size: 13px;"><i class="fa fa-check-circle"></i> Waa La Ansixiyay (Verified)</span>
+            <?php } else { ?>
+                <span class="label label-warning" style="font-size: 13px;"><i class="fa fa-clock-o"></i> Sugaya Ansixin (Pending Verification)</span>
+            <?php } ?>
           </div>
           <div class="form-group">
             <p><label>Your Username / Email Address</label></p>
-            <input type="text" name="u_email" class="form-control" value="<?php echo $result[0]['email'] ?>" disabled />
+            <input type="text" name="u_email" class="form-control" value="<?php echo htmlspecialchars($result[0]['email']) ?>" disabled />
           </div>
         </div>
 

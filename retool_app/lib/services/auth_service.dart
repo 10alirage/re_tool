@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config.dart'; // Hubi in la import gareeyay config.dart
+import '../config.dart';
 
 class AuthService {
   static Future<Map<String, dynamic>> login(
@@ -9,47 +10,79 @@ class AuthService {
     String password,
   ) async {
     try {
-      final response = await http.post(
-        Uri.parse("${AppConfig.apiUrl}/api_login.php"),
+      String targetUrl = AppConfig.loginUrl;
+      debugPrint("🌐 [LOGIN API] Requesting: $targetUrl");
+      var response = await http.post(
+        Uri.parse(targetUrl),
         body: {'email': email, 'password': password},
-      );
+      ).timeout(const Duration(seconds: 12));
+
+      debugPrint("📡 [LOGIN RESPONSE] Status Code: ${response.statusCode}");
+      debugPrint("📡 [LOGIN RESPONSE] Body: ${response.body}");
+
+      // Automatic 404 Fallback: if server root was launched inside /re_tool directory
+      if (response.statusCode == 404 && targetUrl.contains('/re_tool/')) {
+        final fallbackUrl = targetUrl.replaceAll('/re_tool/', '/');
+        debugPrint("🔄 [LOGIN 404 FALLBACK] Retrying with: $fallbackUrl");
+        response = await http.post(
+          Uri.parse(fallbackUrl),
+          body: {'email': email, 'password': password},
+        ).timeout(const Duration(seconds: 12));
+        debugPrint("📡 [LOGIN FALLBACK RESPONSE] Status: ${response.statusCode}, Body: ${response.body}");
+      }
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
-        if (data['success'] == true || data['token'] != null) {
+        final bool isSuccess = parseBoolStatus(data['success']) || parseBoolStatus(data['status']);
+        final bool isVerified = parseBoolStatus(data['is_verified']) ||
+            (data['user'] != null && parseBoolStatus(data['user']['is_verified']));
+
+        if (isSuccess && isVerified) {
           final prefs = await SharedPreferences.getInstance();
 
-          // 1. Keydi xogta guud ee user-ka
-          await prefs.setString('token', data['token'] ?? '');
+          await prefs.setString('token', data['token'] ?? 'active_token');
 
-          // Halkan waxaan ka hubineynaa ID-ga oo aan si toos ah u keydineynaa
           if (data['user'] != null) {
             var user = data['user'];
 
-            // Keydi ID-ga dhabta ah (tusaale: 15, 16, iwm.)
             if (user['id'] != null) {
               await prefs.setInt('user_id', int.parse(user['id'].toString()));
             }
 
             await prefs.setString(
               'user_name',
-              user['name'] ??
-                  user['uname'] ??
-                  '', // Waxaan ku darnay 'uname' sababtoo ah PHP-gaaga waxaa ku jira 'uname'
+              user['name'] ?? user['uname'] ?? '',
             );
             await prefs.setString('user_email', user['email'] ?? '');
             await prefs.setString(
               'user_avatar',
-              user['avatar'] ?? user['image'] ?? '',
+              user['avatar'] ?? user['image'] ?? user['profile_img'] ?? '',
             );
+            await prefs.setString('student_id', user['student_id']?.toString() ?? '');
+            await prefs.setInt('is_verified', 1);
           }
 
-          // 2. MUHIM: Soo celi data-da oo dhan si login_screen.dart uu u isticmaali karo haddii loo baahdo
-          return data; // Halkan waxaa horay ugu qornaa qayb yar, hadda waxaa la celinayaa JSON-kii oo dhan
+          return {
+            'success': true,
+            'status': 'success',
+            'is_verified': 1,
+            'user': data['user'],
+            'message': data['message'] ?? 'Login Successful',
+          };
+        } else if (!isVerified) {
+          return {
+            'success': false,
+            'status': 'error',
+            'is_verified': 0,
+            'message': data['message'] ??
+                'Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Fadlan sug ilaa Admin-ku ka ansixiyo.',
+          };
         } else {
           return {
             'success': false,
+            'status': 'error',
+            'is_verified': 1,
             'message': data['message'] ?? 'Login failed',
           };
         }
@@ -62,6 +95,18 @@ class AuthService {
     } catch (e) {
       return {'success': false, 'message': 'Cilad dhacday: $e'};
     }
+  }
+
+  static bool parseBoolStatus(dynamic val) {
+    if (val == null) return false;
+    if (val is bool) return val;
+    final s = val.toString().trim().toLowerCase();
+    return s == '1' || s == 'true' || s == 'active' || s == 'verified' || s == 'success';
+  }
+
+  static String stringOf(dynamic value) {
+    if (value == null) return '';
+    return value.toString();
   }
 
   // ---- Shaqooyin kale oo lagu soo aqriyo xogta ----
@@ -88,6 +133,26 @@ class AuthService {
   static Future<String?> getUserAvatar() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('user_avatar');
+  }
+
+  static Future<String?> getStudentId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('student_id');
+  }
+
+  static Future<int?> getIsVerified() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('is_verified');
+  }
+
+  static Future<void> updateStoredUser({String? name, String? avatar}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (name != null) {
+      await prefs.setString('user_name', name);
+    }
+    if (avatar != null) {
+      await prefs.setString('user_avatar', avatar);
+    }
   }
 
   static Future<void> logout() async {

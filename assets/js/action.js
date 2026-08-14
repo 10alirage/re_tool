@@ -94,6 +94,7 @@ $(document).ready(function(){
         e.preventDefault();
         $('.logreg-forms').append(loader);
         var name = $('.user-name').val();
+        var student_id = $('.student-id').val();
         var pass = $('.user-pass').val();
         var phone = $('.user-phone').val();
         var email = $('.user-email').val();
@@ -103,6 +104,12 @@ $(document).ready(function(){
         if(name == ''){
             $('.loader-container').hide();
             $(".signup-error").text('Full Name is Empty.');
+            $(".signup-error").fadeTo(2000, 500).slideUp(500, function() {
+                $(".signup-error").slideUp(500);
+            });
+        }else if(student_id == '' || student_id == undefined){
+            $('.loader-container').hide();
+            $(".signup-error").text('Student ID is Empty.');
             $(".signup-error").fadeTo(2000, 500).slideUp(500, function() {
                 $(".signup-error").slideUp(500);
             });

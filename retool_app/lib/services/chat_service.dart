@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/chat_models.dart';
@@ -20,7 +21,7 @@ class ChatService {
       }
       return [];
     } catch (e) {
-      print('Cilad lagu soo jiidanayo wadahadalada: $e');
+      debugPrint('Cilad lagu soo jiidanayo wadahadalada: $e');
       return [];
     }
   }
@@ -46,7 +47,7 @@ class ChatService {
       }
       return [];
     } catch (e) {
-      print('Cilad lagu soo jiidanayo fariimaha: $e');
+      debugPrint('Cilad lagu soo jiidanayo fariimaha: $e');
       return [];
     }
   }

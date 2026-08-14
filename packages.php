@@ -2,8 +2,8 @@
     if (! session_id()) {session_start();}
 
     if (! file_exists('admin/php_files/config.php')) {
-    header('Location: install/');
-    die();
+        header('Location: install/');
+        die();
     }
 
     include 'admin/php_files/config.php';
@@ -15,6 +15,21 @@
 
     $packages = $DB->query("SELECT * FROM tbl_package WHERE status = '1'");
     $post_id  = isset($_GET['aid']) ? intval($_GET['aid']) : 0;
+
+    // Automatic Phone Number Injection from logged-in user profile or session
+    $user_phone = '';
+    if (isset($_SESSION['uid'])) {
+        $u_res = $DB->query("SELECT phone FROM tbl_ui_login WHERE id = :id", ['id' => $_SESSION['uid']]);
+        if (! empty($u_res) && ! empty($u_res[0]['phone'])) {
+            $user_phone = $u_res[0]['phone'];
+        }
+    }
+    if (empty($user_phone) && isset($_SESSION['user_phone'])) {
+        $user_phone = $_SESSION['user_phone'];
+    }
+    if (empty($user_phone) && isset($_SESSION['phone'])) {
+        $user_phone = $_SESSION['phone'];
+    }
 ?>
 
 <div id="main-content">
@@ -28,11 +43,21 @@
                 </div>
 
                 <div class="single-box">
-                    <?php if (empty($packages)) {?>
+                    <?php if (isset($_SESSION['payment_error'])) { ?>
+                        <div class="alert alert-danger">
+                            <?php echo htmlspecialchars($_SESSION['payment_error']); unset($_SESSION['payment_error']); ?>
+                        </div>
+                    <?php } ?>
+
+                    <?php if ($post_id <= 0) { ?>
+                        <div class="alert alert-warning">
+                            Please select an ad to promote from your <a href="myads.php" class="alert-link">My Ads</a> page.
+                        </div>
+                    <?php } elseif (empty($packages)) {?>
                         <div class="alert alert-warning">No promotion packages available at the moment.</div>
                     <?php } else {?>
 
-                    <form action="process_payment.php" method="POST">
+                    <form action="process_payment.php" method="POST" id="paymentForm">
                         <table class="table table-bordered table-hover">
                             <thead>
                                 <tr>
@@ -45,11 +70,11 @@
                             <tbody>
                                 <?php
                                     $first_price = 0;
-                                        foreach ($packages as $i => $package) {
-                                            if ($i == 0) {
-                                                $first_price = $package['price'];
-                                            }
-                                        ?>
+                                    foreach ($packages as $i => $package) {
+                                        if ($i == 0) {
+                                            $first_price = $package['price'];
+                                        }
+                                ?>
                                 <tr>
                                     <td>
                                         <input type="radio"
@@ -57,7 +82,7 @@
                                                class="package-radio"
                                                value="<?php echo $package['id']; ?>"
                                                data-price="<?php echo $package['price']; ?>"
-                                               <?php echo($i == 0) ? 'checked' : ''; ?>>
+                                               <?php echo ($i == 0) ? 'checked' : ''; ?>>
                                     </td>
                                     <td><?php echo htmlspecialchars($package['title']); ?></td>
                                     <td><?php echo $cur_format . ' ' . $package['price']; ?></td>
@@ -75,6 +100,7 @@
                                            name="phone"
                                            class="form-control"
                                            placeholder="e.g. 615XXXXXX"
+                                           value="<?php echo htmlspecialchars($user_phone); ?>"
                                            required>
                                     <small class="text-muted">You will receive a payment prompt on your phone.</small>
                                 </div>

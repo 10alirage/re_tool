@@ -1,9 +1,7 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
 
-// Ku xirnaanshaha Database-ka si toos ah (Beddel magaca database-ka haddii uusan aheyn 'ads')
 $host     = 'localhost';
 $db_name  = 'ads';
 $username = 'root';
@@ -13,13 +11,53 @@ try {
     $pdo = new PDO("mysql:host=$host;dbname=$db_name;charset=utf8", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    if (isset($_GET['user_id']) && ! empty($_GET['user_id'])) {
+    if (isset($_GET['user_id']) && !empty($_GET['user_id'])) {
         $user_id = $_GET['user_id'];
 
-        // Query sahlan oo soo jiidaya xayeysiisyada user-ka adigoo ka badbaadaya JOIN-ka dhibka wata
-        $stmt = $pdo->prepare("SELECT aid, ads_title, ads_img, featured_img, description, price, ads_date, deactive_date, ads_status, users, hide_by_admin, approve FROM ads WHERE users = ? ORDER BY aid DESC");
+        $sql = "SELECT 
+                    ads.aid, 
+                    ads.ads_title, 
+                    ads.ads_img, 
+                    ads.featured_img, 
+                    ads.description, 
+                    ads.price, 
+                    ads.ads_date, 
+                    ads.deactive_date, 
+                    ads.cat_id,
+                    ads.subcat_id,
+                    ads.brand_id,
+                    ads.ad_state,
+                    ads.ad_city,
+                    ads.ads_status, 
+                    ads.users, 
+                    ads.hide_by_admin, 
+                    ads.approve,
+                    tbl_featured_ads.from_date,
+                    tbl_featured_ads.to_date
+                FROM ads 
+                LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid
+                WHERE ads.users = ? 
+                ORDER BY ads.aid DESC";
+
+        $stmt = $pdo->prepare($sql);
         $stmt->execute([$user_id]);
-        $ads = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $ads = [];
+        $today = date('Y-m-d');
+
+        foreach ($rows as $row) {
+            $is_featured = false;
+            if (!empty($row['to_date'])) {
+                $toDateStr = date('Y-m-d', strtotime($row['to_date']));
+                if ($toDateStr >= $today) {
+                    $is_featured = true;
+                }
+            }
+            $row['is_featured'] = $is_featured;
+            $row['isfeatured']  = $is_featured;
+            $ads[] = $row;
+        }
 
         if ($ads) {
             echo json_encode([

@@ -4,8 +4,11 @@ $title = 'Dashboard';
 include('header.php');?>
 <article class="wrapper toggled">
 <?php include('sidebar.php');
-    $showcount = "SELECT (SELECT COUNT(cat_name) FROM `tbl_category`) AS cat1, (SELECT COUNT(subcat_name) FROM `tbl_subcategory`) AS subcat2, (SELECT COUNT(uname) FROM `tbl_ui_login`) AS user3,
-                    (SELECT COUNT(city_name) FROM `tbl_city`) AS city4";
+    $showcount = "SELECT (SELECT COUNT(cat_name) FROM `tbl_category`) AS cat1, 
+                         (SELECT COUNT(subcat_name) FROM `tbl_subcategory`) AS subcat2, 
+                         (SELECT COUNT(uname) FROM `tbl_ui_login`) AS user3,
+                         (SELECT COUNT(sub_id) FROM `tbl_subscriptions` WHERE status = 'active') AS sub4,
+                         (SELECT COUNT(id) FROM `tbl_ui_login` WHERE is_verified = 0) AS pending_verifications";
     $result = $DB->query($showcount);
     foreach($result as $row){
         /*$row = $result->fetch_assoc();*/
@@ -37,11 +40,21 @@ include('header.php');?>
               </div>
               <div class="col-xs-12 col-sm-3">
                   <div class="card-counter info">
-                      <i class="fa fa-building-o"></i>
-                      <span class="count-numbers"><?php echo $row['city4'];?></span>
-                      <span class="count-name">Total Cities</span>
+                      <i class="fa fa-credit-card"></i>
+                      <span class="count-numbers"><?php echo $row['sub4'];?></span>
+                      <span class="count-name">Active Subscriptions</span>
                   </div>
               </div>
+          </div>
+          <div class="row" style="margin-top: 15px;">
+              <div class="col-xs-12 col-sm-3">
+                  <div class="card-counter danger">
+                      <i class="fa fa-user-times"></i>
+                      <span class="count-numbers"><?php echo $row['pending_verifications'];?></span>
+                      <span class="count-name">Pending Verifications</span>
+                  </div>
+              </div>
+          </div>
               <div class="col-xs-12 col-sm-12 top1">
                   <div class="panel panel-default">
                       <div class="panel-heading clearfix">

@@ -81,13 +81,14 @@ if (count($result) > 0) {?>
               $uid       = $_SESSION['uid'];
               $favorites = $DB->single('SELECT fav FROM tbl_ui_login WHERE id=:id', ['id' => $uid]);
           }
-          $showquery = $DB->query('SELECT ads.aid,ads.ads_title,ads.price,ads.featured_img,ads.ads_date,ads.price_type,tbl_state.state_name,tbl_city.city_name,tbl_featured_ads.to_date FROM ads LEFT JOIN tbl_ui_login ON tbl_ui_login.id=ads.users LEFT JOIN tbl_state ON tbl_state.state_id=ads.ad_state LEFT JOIN tbl_city ON tbl_city.city_id=ads.ad_city LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid WHERE ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY ads.aid DESC LIMIT 0,' . ROW_PER_PAGE);
+          $today = date('Y-m-d');
+          $showquery = $DB->query("SELECT ads.aid,ads.ads_title,ads.price,ads.featured_img,ads.ads_date,ads.price_type,tbl_state.state_name,tbl_city.city_name,tbl_featured_ads.to_date FROM ads LEFT JOIN tbl_ui_login ON tbl_ui_login.id=ads.users LEFT JOIN tbl_state ON tbl_state.state_id=ads.ad_state LEFT JOIN tbl_city ON tbl_city.city_id=ads.ad_city LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid AND (tbl_featured_ads.status=1 OR tbl_featured_ads.status IS NULL) WHERE ads.ads_status=1 AND ads.approve=1 AND ads.hide_by_admin=0 ORDER BY (tbl_featured_ads.to_date IS NOT NULL AND tbl_featured_ads.to_date >= '$today') DESC, ads.aid DESC LIMIT 0," . ROW_PER_PAGE);
       if (isset($showquery) && ! empty($showquery)) {?>
         <?php foreach ($showquery as $showrow) {?>
           <div class="col-md-3">
           <a href="single.php?ad_id=<?php echo $showrow['aid']; ?>" class="swiper-slide product-grid">
             <div class="img-wrap">
-              <?php echo($showrow['to_date'] != '' && $showrow['to_date'] > date('Y-m-d')) ? '<small class="feature-title">Featured</small>' : ''; ?>
+              <?php echo($showrow['to_date'] != '' && $showrow['to_date'] >= date('Y-m-d')) ? '<small class="feature-title">Featured</small>' : ''; ?>
               <img class="thumbnail-img" src="post-images/<?php echo $showrow['featured_img']; ?>">
               <?php if (isset($favorites)) {
                       $fav = array_filter(explode(',', $favorites));

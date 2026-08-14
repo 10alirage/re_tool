@@ -19,20 +19,22 @@ if ($conn->connect_error) {
     exit();
 }
 
-// Waxaan halkan ku dhex daayay $base_url-kaaga rasmiga ah
-$base_url = "http://10.0.2.2/RE_TOOL/";
+$scheme   = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
+$host     = $_SERVER['HTTP_HOST'] ?? "localhost";
+$base_url = "$scheme://$host/re_tool/";
 
 $response = [
-    "success"    => true,
-    "status"     => "success",
-    "banners"    => [], // Halkan waxaa ku dhacaya xogta banner-ka
-    "categories" => [],
-    "products"   => [],
-    "count"      => 0,
+    "success"           => true,
+    "status"            => "success",
+    "banners"           => [],
+    "categories"        => [],
+    "featured_products" => [],
+    "products"          => [],
+    "count"             => 0,
 ];
 
 try {
-    // 1. QUERY-KA BANNERS (MIIISKA tbl_banner)
+    // 1. QUERY BANNERS
     $banner_query = "SELECT id, title, descr, image, align, status
                      FROM tbl_banner
                      WHERE status = 1
@@ -45,13 +47,13 @@ try {
                 "id"    => (string) $row["id"],
                 "title" => $row["title"] ?? "",
                 "descr" => $row["descr"] ?? "",
-                "image" => $row["image"] ?? "", // Magaca sawirka oo kaliya (sida: 1766123945...jpg)
+                "image" => $row["image"] ?? "",
                 "align" => $row["align"] ?? "left",
             ];
         }
     }
 
-    // 2. QUERY-KA CATEGORIES
+    // 2. QUERY CATEGORIES
     $cat_query = "SELECT
                     cid AS id,
                     cat_name AS name,
@@ -70,7 +72,8 @@ try {
         }
     }
 
-    // 3. QUERY-KA PRODUCTS / ADS
+    // 3. QUERY PRODUCTS (Prioritizing Active Featured Ads)
+    $today = date('Y-m-d');
     $prod_query = "SELECT
                     ads.aid,
                     ads.cat_id,
@@ -84,23 +87,27 @@ try {
                     ads.approve,
                     ads.hide_by_admin,
                     tbl_state.state_name,
-                    tbl_city.city_name
+                    tbl_city.city_name,
+                    tbl_featured_ads.to_date
                   FROM ads
                   LEFT JOIN tbl_state
                     ON tbl_state.state_id = ads.ad_state
                   LEFT JOIN tbl_city
                     ON tbl_city.city_id = ads.ad_city
+                  LEFT JOIN tbl_featured_ads
+                    ON tbl_featured_ads.post = ads.aid
+                   AND (tbl_featured_ads.status = 1 OR tbl_featured_ads.status IS NULL)
                   WHERE ads.ads_status = 1
                     AND ads.approve = 1
                     AND ads.hide_by_admin = 0
-                  ORDER BY ads.aid DESC
-                  LIMIT 10";
+                  ORDER BY (tbl_featured_ads.to_date IS NOT NULL AND tbl_featured_ads.to_date >= '$today') DESC, ads.aid DESC
+                  LIMIT 20";
 
     $prod_result = $conn->query($prod_query);
 
     if ($prod_result) {
         while ($row = $prod_result->fetch_assoc()) {
-            $image_url = ! empty($row["featured_img"])
+            $image_url = !empty($row["featured_img"])
                 ? $base_url . "post-images/" . $row["featured_img"]
                 : $base_url . "post-images/default.png";
 
@@ -109,7 +116,15 @@ try {
                 $location = "Mogadishu";
             }
 
-            $response["products"][] = [
+            $isFeatured = false;
+            if (!empty($row['to_date'])) {
+                $toDateStr = date('Y-m-d', strtotime($row['to_date']));
+                if ($toDateStr >= $today) {
+                    $isFeatured = true;
+                }
+            }
+
+            $productItem = [
                 "aid"            => (string) $row["aid"],
                 "id"             => (string) $row["aid"],
                 "cat_id"         => (string) ($row["cat_id"] ?? ""),
@@ -125,9 +140,16 @@ try {
                 "full_image_url" => $image_url,
                 "location"       => $location,
                 "ad_city"        => $row["city_name"] ?? "Mogadishu",
-                "isfeatured"     => false,
-                "is_featured"    => false,
+                "to_date"        => $row["to_date"] ?? null,
+                "isfeatured"     => $isFeatured,
+                "is_featured"    => $isFeatured,
             ];
+
+            $response["products"][] = $productItem;
+
+            if ($isFeatured) {
+                $response["featured_products"][] = $productItem;
+            }
         }
     }
 
@@ -137,14 +159,15 @@ try {
 
 } catch (Exception $e) {
     echo json_encode([
-        "success"    => false,
-        "status"     => "error",
-        "banners"    => [],
-        "categories" => [],
-        "products"   => [],
-        "count"      => 0,
-        "message"    => "Database error",
-        "debug"      => $e->getMessage(),
+        "success"           => false,
+        "status"            => "error",
+        "banners"           => [],
+        "categories"        => [],
+        "featured_products" => [],
+        "products"          => [],
+        "count"             => 0,
+        "message"           => "Database error",
+        "debug"             => $e->getMessage(),
     ]);
 }
 

@@ -1,20 +1,48 @@
 <?php
-    if (! session_id()) {session_start();}
-    if (! isset($_SESSION['uid'])) {
-    header("Location:" . siteUrl);
+    if (! session_id()) { session_start(); }
+    if (! isset($_SESSION['uid']) || empty($_SESSION['uid'])) {
+        header("Location: index.php");
+        exit;
     }
     if (! file_exists('admin/php_files/config.php')) {
-    header('Location: install/');
-    die();
+        header('Location: install/');
+        die();
     }
     include 'admin/php_files/config.php';                        // db connection
     $title = $DB->single('SELECT site_title FROM tbl_settings'); // fetch title
+    $uid = $_SESSION['uid'];
+
+    // Check verification status
+    $user_is_verified = $DB->single('SELECT is_verified FROM tbl_ui_login WHERE id=:uid', ['uid' => $uid]);
+    if (intval($user_is_verified) != 1) {
+        header("Location: subscribe.php");
+        exit;
+    }
+
+    // STRICT SUBSCRIPTION CHECK: Must have active non-expired subscription (expiry_date >= NOW())
+    $active_sub_count = $DB->single("SELECT COUNT(*) FROM tbl_subscriptions WHERE user_id = :uid AND status = 'active' AND expiry_date >= NOW()", ['uid' => $uid]);
+    if (intval($active_sub_count) == 0) {
+        $_SESSION['subscription_error'] = "Khidmadda Sanadlaha ah: Waxaad u baahan tahay in aad bixiso khidmadda sanadlaha ah ($2.00 / 1 Year) si aad u iibiso alaabtaada (Start Selling).";
+        header("Location: subscribe.php");
+        exit;
+    }
+
 include 'header.php';                                        // include header?>
 <link rel="stylesheet" href="assets/css/multi-form.css">
 <article id="main-content">
 	<div class="container">
 	<div class="row">
 		<div class="col-md-offset-3 col-md-6">
+			<?php if($user_is_verified != 1){ ?>
+				<div class="alert alert-warning text-center single-box" style="margin-top: 20px; padding: 25px;">
+					<i class="fa fa-exclamation-triangle fa-3x" style="color: #f39c12; margin-bottom: 10px;"></i>
+					<h3 style="margin-top: 10px; color: #8a6d3b;"><strong>Verification Pending</strong></h3>
+					<p style="font-size: 15px; margin-top: 10px;">
+						Account-kaaga weli ma ansixin Admin-ka (Maamulaha). Ma dhajin kartid post cusub ilaa aqoonsigaaga ardaynimo (Student ID) la xaqiijiyo.
+					</p>
+					<a href="user_profile.php" class="btn btn-primary" style="margin-top: 15px;"><i class="fa fa-user"></i> View Profile Status</a>
+				</div>
+			<?php } else { ?>
 			<form class="form-horizontal single-box" id="postNewAd" method="POST">
 				<div class="tab">
 					<h3>Post New Ad</h3>
@@ -102,6 +130,7 @@ include 'header.php';                                        // include header?>
 				    </div>
 				  </div>
 			</form>
+			<?php } ?>
 		</div>
 	</div>
 	</div>

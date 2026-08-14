@@ -67,6 +67,7 @@
                         </small>
                         <!-- ✅ END OF CHANGE -->
 
+                        <input type="text" name="student_id" class="form-control student-id" placeholder="Student ID (e.g. C120101)" required style="margin-bottom: 10px;">
                         <input type="password" name="user-pass" class="form-control user-pass" placeholder="Password">
                         <input type="tel" name="user-phone" class="form-control user-phone" placeholder="Mobile No. (e.g. 061XXXXXXX)" pattern="[0-9]{10}">
                         <input type="email" name="user-email" class="form-control user-email" placeholder="Email address">

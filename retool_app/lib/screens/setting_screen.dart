@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
+import 'history_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final String? userIdParam;
@@ -245,6 +246,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // 0. User Activity & History Card
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE7E7E7)),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          leading: const CircleAvatar(
+                            backgroundColor: Color(0xFFEBF5FF),
+                            child: Icon(Icons.history, color: Color(0xFF131F3D)),
+                          ),
+                          title: const Text(
+                            'User Activity & History',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF333333),
+                            ),
+                          ),
+                          subtitle: const Text(
+                            'Eeg dhammaan taariikhda post-yadaada',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                          trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const HistoryScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
                       // 1. Phone Visibility Toggle Box
                       Container(
                         padding: const EdgeInsets.all(20),

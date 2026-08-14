@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML Diagrams - Retool FYP Thesis</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #0f172a;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #1e40af;
+            margin-top: 40px;
+            font-size: 22px;
+        }
+        p {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .diagram-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+            text-align: center;
+            overflow-x: auto;
+        }
+        .print-btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+        .print-btn:hover {
+            background-color: #1d4ed8;
+        }
+        @media print {
+            .print-btn { display: none; }
+            body { padding: 0; background: white; }
+            .container { box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="print-btn" onclick="window.print()">📥 Print / Save as PDF (Soo Dago PDF)</button>
+
+    <h1>UML Diagrams - Retool FYP Thesis Document</h1>
+    <p>Qoraalkan wuxuu ka kooban yahay 4-ta UML Diagrams ee rasmiga ah ee mashruuca Retool. Waxaad toos u iibsan kartaa ama PDF ahaan u dagsan kartaa iyadoo loo isticmaalayo badhanka kor ku yaal.</p>
+
+    <h2>1. Use Case Diagram</h2>
+    <p>Wuxuu muujinayaa shaqooyinka uu Ardaygu (Student) iyo Admin-ku ka samayn karaan nidaamka Retool.</p>
+    <div class="diagram-card">
+        <div class="mermaid">
+        graph TD
+            subgraph Retool System
+                UC1[Register & Account Request]
+                UC2[Login & Authentication]
+                UC3[Browse & Search Ads]
+                UC4[Post Used Item / Ad]
+                UC5[Chat with Seller / Buyer]
+                UC6[Subscribe via EVC Plus]
+                UC7[Verify Student Account]
+                UC8[Approve / Hide Ads]
+                UC9[Manage Home Banners]
+                UC10[View Payments & Subscriptions]
+            end
+
+            Student((Ardayga / User)) --> UC1
+            Student --> UC2
+            Student --> UC3
+            Student --> UC4
+            Student --> UC5
+            Student --> UC6
+
+            Admin((Maamulaha / Admin)) --> UC7
+            Admin --> UC8
+            Admin --> UC9
+            Admin --> UC10
+        </div>
+    </div>
+
+    <h2>2. Sequence Diagram (EVC Plus Payment Flow)</h2>
+    <p>Wuxuu muujinayaa nidaamka waqtiga tooska ah (Sequence Flow) ee EVC Plus payment transaction.</p>
+    <div class="diagram-card">
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            actor Student as Ardayga (User)
+            participant App as Flutter Mobile App
+            participant API as PHP API (api_subscribe.php)
+            participant Waafi as WaafiPay API Gateway
+            participant DB as MySQL Database (ads)
+
+            Student->>App: 1. Geli Nambarka EVC Plus & Click Subscribe
+            App->>API: 2. POST Request (user_id, phone)
+            Note over API: Format Phone (252XXXXXXXXX) & Validate Input
+            API->>Waafi: 3. cURL POST JSON Request (API_PURCHASE, Amount)
+            Waafi->>Student: 4. USSD Popup Screen ("Geli PIN-ka EVC Plus...")
+            Student->>Waafi: 5. Geli PIN-ka Sirta ah ee EVC
+            Waafi-->>API: 6. Response Code: 200 (Transaction APPROVED, Txn_ID)
+            Note over API: Verify Response & Set Expiry Date (+1 Year)
+            API->>DB: 7. INSERT / UPDATE tbl_subscriptions (status = 'active')
+            DB-->>API: 8. Confirm Record Saved
+            API-->>App: 9. JSON Response (success: true, txn_id)
+            App-->>Student: 10. Show Success Dialog & Unlock Featured Ads
+        </div>
+    </div>
+
+    <h2>3. Entity-Relationship / Class Diagram</h2>
+    <p>Wuxuu muujinayaa kalasada koodhka iyo miisaska MySQL Database-ka.</p>
+    <div class="diagram-card">
+        <div class="mermaid">
+        classDiagram
+            class User {
+                +int id
+                +string uname
+                +string email
+                +string pass
+                +string phone
+                +int is_verified
+                +int status
+                +login()
+                +register()
+            }
+
+            class Ad {
+                +int aid
+                +string ads_title
+                +int price
+                +string description
+                +string featured_img
+                +int cat_id
+                +int users
+                +int ads_status
+                +int approve
+                +createAd()
+                +updateAd()
+            }
+
+            class Category {
+                +int cid
+                +string cat_name
+                +string cat_img
+                +getCategories()
+            }
+
+            class Subscription {
+                +int sub_id
+                +int user_id
+                +string phone
+                +string txn_id
+                +decimal amount
+                +datetime expiry_date
+                +string status
+                +activateSub()
+            }
+
+            class Message {
+                +int id
+                +int sender_id
+                +int receiver_id
+                +string message
+                +datetime created_at
+                +sendMessage()
+            }
+
+            User "1" -- "0..*" Ad : Posts
+            Category "1" -- "0..*" Ad : Contains
+            User "1" -- "0..1" Subscription : Owns
+            User "1" -- "0..*" Message : Sends
+        </div>
+    </div>
+
+    <h2>4. System Architecture Diagram</h2>
+    <p>Wuxuu muujinayaa 4-ta dabaqadood ee nidaamka Retool.</p>
+    <div class="diagram-card">
+        <div class="mermaid">
+        graph LR
+            subgraph Presentation Layer
+                A[Flutter Mobile App - Android/iOS]
+            end
+
+            subgraph Transport Layer
+                B[RESTful JSON APIs over HTTP/HTTPS]
+            end
+
+            subgraph Application Server Layer
+                C[Apache Web Server]
+                D[PHP Backend Scripts - api/]
+            end
+
+            subgraph Data & External Integration Layer
+                E[(MySQL Database - ads)]
+                F[WaafiPay EVC Plus Gateway]
+            end
+
+            A <--> B
+            B <--> C
+            C <--> D
+            D <--> E
+            D <--> F
+        </div>
+    </div>
+</div>
+
+<script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+</script>
+</body>
+</html>

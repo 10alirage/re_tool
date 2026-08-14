@@ -549,6 +549,7 @@ INSERT INTO `tbl_subcategory` (`sid`, `subcat_name`, `cat_id`, `cus_fields`, `sh
 CREATE TABLE `tbl_ui_login` (
   `id` int(11) NOT NULL,
   `uname` varchar(100) DEFAULT NULL,
+  `student_id` varchar(50) DEFAULT NULL,
   `pass` varchar(100) DEFAULT NULL,
   `phone` varchar(12) DEFAULT NULL,
   `fav` varchar(255) DEFAULT NULL,
@@ -559,16 +560,17 @@ CREATE TABLE `tbl_ui_login` (
   `join_date` varchar(50) DEFAULT NULL,
   `profile_img` varchar(200) DEFAULT NULL,
   `show_phone` tinyint(4) NOT NULL DEFAULT 1,
-  `status` tinyint(4) NOT NULL DEFAULT 1
+  `status` tinyint(4) NOT NULL DEFAULT 1,
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 --
 -- Dumping data for table `tbl_ui_login`
 --
 
-INSERT INTO `tbl_ui_login` (`id`, `uname`, `pass`, `phone`, `fav`, `email`, `state_id`, `city_id`, `aboutme`, `join_date`, `profile_img`, `show_phone`, `status`) VALUES
-(15, 'kolka', '81dc9bdb52d04dc20036dbd8313ed055', '0617655355', NULL, 'kk@hmail.com', 1, 1, NULL, '2026-07-05', NULL, 1, 1),
-(16, 'deexey', '81dc9bdb52d04dc20036dbd8313ed055', '0613333435', NULL, 'dd@gmail.com', 1, 13, NULL, '2026-07-06', NULL, 1, 1);
+INSERT INTO `tbl_ui_login` (`id`, `uname`, `student_id`, `pass`, `phone`, `fav`, `email`, `state_id`, `city_id`, `aboutme`, `join_date`, `profile_img`, `show_phone`, `status`, `is_verified`) VALUES
+(15, 'kolka', 'STD-1001', '81dc9bdb52d04dc20036dbd8313ed055', '0617655355', NULL, 'kk@hmail.com', 1, 1, NULL, '2026-07-05', NULL, 1, 1, 1),
+(16, 'deexey', 'STD-1002', '81dc9bdb52d04dc20036dbd8313ed055', '0613333435', NULL, 'dd@gmail.com', 1, 13, NULL, '2026-07-06', NULL, 1, 1, 1);
 
 -- --------------------------------------------------------
 

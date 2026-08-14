@@ -25,14 +25,19 @@ if(isset($_POST['Ulogin'])){
         $params = array('name'=>$useremail,'pass'=>$userpass);
         $result = $DB->query("SELECT * FROM tbl_ui_login WHERE email=:name AND pass=:pass AND status=1",$params);
         if(isset($result) && !empty($result)){
-            foreach($result as $row){
-                // if(!session_id()){ session_start(); }
-                $_SESSION['uid'] = $row['id'];
-                $_SESSION['username'] = $row['uname'];
-                $_SESSION['uemail'] = $row['email'];
-                $_SESSION['state'] = $row['state_id'];
-                $_SESSION['city'] = $row['city_id'];
+            $row = $result[0];
+            if(isset($row['is_verified']) && $row['is_verified'] != 1){
+                $errors = json_encode(array('error'=>'Account-kaaga waa Pending Verification. Admin-ku weli ma ansixin aqoonsigaaga ardaynimo (Student ID: '.($row['student_id'] ? $row['student_id'] : 'N/A').').'));
+                die($errors);
             }
+            $_SESSION['uid'] = $row['id'];
+            $_SESSION['username'] = $row['uname'];
+            $_SESSION['uemail'] = $row['email'];
+            $_SESSION['student_id'] = isset($row['student_id']) ? $row['student_id'] : '';
+            $_SESSION['is_verified'] = isset($row['is_verified']) ? $row['is_verified'] : 0;
+            $_SESSION['state'] = $row['state_id'];
+            $_SESSION['city'] = $row['city_id'];
+            
             session_regenerate_id(true);
             $success = json_encode(array('success'=>'Success!'));
             echo $success; exit;
@@ -66,6 +71,9 @@ if(isset($_POST['register'])){
     if(!isset($_POST['user-name']) || empty($_POST['user-name'])){
         $errors = json_encode(array('error'=>'Full Name is Empty.'));
         die($errors);
+    }elseif(!isset($_POST['student_id']) || empty($_POST['student_id'])){
+        $errors = json_encode(array('error'=>'Student ID is Empty.'));
+        die($errors);
     }elseif(!isset($_POST['user-pass']) || empty($_POST['user-pass'])){
         $errors = json_encode(array('error'=>'Password is Empty.'));
         die($errors);
@@ -83,35 +91,44 @@ if(isset($_POST['register'])){
         die($errors);
     }else{
         $name = test_input($_POST['user-name']);
+        $student_id = test_input($_POST['student_id']);
         $pass = md5(test_input($_POST['user-pass']));
         $phone = test_input($_POST['user-phone']);
         $email = test_input($_POST['user-email']);
         $state = test_input($_POST['rstate']);
         $city = test_input($_POST['rcity']);
-        $join_date = test_input(date('Y-m-d'));
+        $join_date = test_input(date('Y-m-d H:i:s'));
 
-        $check = $DB->query('SELECT id FROM tbl_ui_login WHERE email=:email',array('email'=>$email));
-        if(isset($check) && !empty($check)){
-            $errors = json_encode(array('error'=>'Email Address is Already Exists.'));
+        $check_email = $DB->query('SELECT id FROM tbl_ui_login WHERE email=:email',array('email'=>$email));
+        if(isset($check_email) && !empty($check_email)){
+            $errors = json_encode(array('error'=>'Email Address Already Exists.'));
             die($errors);
+        }
+
+        $check_sid = $DB->query('SELECT id FROM tbl_ui_login WHERE student_id=:sid',array('sid'=>$student_id));
+        if(isset($check_sid) && !empty($check_sid)){
+            $errors = json_encode(array('error'=>'Student ID Already Registered.'));
+            die($errors);
+        }
+
+        $params = array('name'=>$name,'student_id'=>$student_id,'pass'=>$pass,'phone'=>$phone,'email'=>$email,'state'=>$state,'city'=>$city,'join_date'=>$join_date);
+        $result = $DB->query("INSERT INTO tbl_ui_login(uname,student_id,pass,phone,email,state_id,city_id,join_date,is_verified) VALUES(:name,:student_id,:pass,:phone,:email,:state,:city,:join_date,0)",$params);
+        if(isset($result) && !empty($result)){
+            $new_id = $DB->lastInsertId();
+            $_SESSION['uid'] = $new_id;
+            $_SESSION['username'] = $name;
+            $_SESSION['uemail'] = $email;
+            $_SESSION['student_id'] = $student_id;
+            $_SESSION['is_verified'] = 0;
+            $_SESSION['state'] = $state;
+            $_SESSION['city'] = $city;
+
+            $success = json_encode(array('success'=>'Registered Successfully! Verification is Pending Admin Approval.'));
+            echo $success; exit;
+
         }else{
-            $params = array('name'=>$name,'pass'=>$pass,'phone'=>$phone,'email'=>$email,'state'=>$state,'city'=>$city,'join_date'=>$join_date);
-            $result = $DB->query("INSERT INTO tbl_ui_login(uname,pass,phone,email,state_id,city_id,join_date) VALUES(:name,:pass,:phone,:email,:state,:city,:join_date)",$params);
-            if(isset($result) && !empty($result)){
-                // if(!session_id()){ session_start(); }
-                $_SESSION['uid'] = $DB->lastInsertId();;
-                $_SESSION['username'] = $name;
-                $_SESSION['uemail'] = $email;
-                $_SESSION['state'] = $state;
-                $_SESSION['city'] = $city;
-
-                $success = json_encode(array('success'=>'Registered Successfully!'));
-                echo $success; exit;
-
-            }else{
-                $errors = json_encode(array('error'=>'User Email and Password are Not Matched.'));
-                die($errors);
-            }
+            $errors = json_encode(array('error'=>'Registration Failed. Please try again.'));
+            die($errors);
         }
     }
 }

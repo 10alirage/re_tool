@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../services/auth_service.dart';
+import '../services/subscription_service.dart';
+import 'subscription_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final String userId;
@@ -25,9 +29,73 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? selectedStateId;
   String? selectedCityId;
   String? profileImg;
+  String? studentId;
+  bool isVerified = false;
+  bool hasActiveSub = false;
+  String? subExpiryDate;
+  int daysRemaining = 0;
 
   bool isLoading = true;
   bool isUpdating = false;
+
+  File? _selectedImage;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? pickedFile = await _picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (pickedFile != null) {
+        setState(() {
+          _selectedImage = File(pickedFile.path);
+        });
+      }
+    } catch (e) {
+      debugPrint("Error picking image: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Cillad sawir doorashada: $e')),
+        );
+      }
+    }
+  }
+
+  void _showImageSourceBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library, color: Color(0xFF2E76B9)),
+                title: const Text('Kaga soo dooro Gallery-ga'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt, color: Color(0xFF2E76B9)),
+                title: const Text('Sawir kaga qaad Camara-da'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -77,10 +145,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           selectedStateId = userData['state_id']?.toString();
           selectedCityId = userData['city_id']?.toString();
           profileImg = userData['profile_img']?.toString() ?? '';
+          studentId = userData['student_id']?.toString() ?? '';
+          isVerified = (userData['is_verified']?.toString() == '1');
 
           if (selectedStateId != null && selectedStateId!.isNotEmpty) {
             await fetchCities(selectedStateId!, preserveCity: true);
           }
+        }
+      }
+
+      final uidInt = int.tryParse(targetUserId) ?? 0;
+      if (uidInt > 0) {
+        final subRes = await SubscriptionService.checkSubscriptionStatus(uidInt);
+        hasActiveSub = subRes['has_active_subscription'] == true;
+        if (subRes['subscription'] != null) {
+          subExpiryDate = subRes['subscription']['expiry_date']?.toString();
+          daysRemaining = subRes['subscription']['days_remaining'] ?? 0;
         }
       }
     } catch (e) {
@@ -130,44 +210,81 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/update_profile.php'),
-        body: {
-          'id': widget.userId,
-          'email': _emailController.text,
-          'uname': _nameController.text,
-          'aboutme': _aboutController.text,
-          'phone': _phoneController.text,
-          'state_id': selectedStateId ?? '',
-          'city_id': selectedCityId ?? '',
-        },
-      );
+      final uri = Uri.parse('${AppConfig.apiUrl}/update_profile.php');
+      final request = http.MultipartRequest('POST', uri);
+
+      request.fields['id'] = widget.userId;
+      request.fields['email'] = _emailController.text;
+      request.fields['uname'] = _nameController.text;
+      request.fields['aboutme'] = _aboutController.text;
+      request.fields['phone'] = _phoneController.text;
+      request.fields['state_id'] = selectedStateId ?? '';
+      request.fields['city_id'] = selectedCityId ?? '';
+
+      if (_selectedImage != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'profile_img',
+            _selectedImage!.path,
+          ),
+        );
+      }
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode == 200) {
         var result = json.decode(response.body);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Profile updated successfully!'),
-          ),
-        );
+        if (result['success'] == true) {
+          String updatedAvatar = profileImg ?? '';
+          if (result['user'] != null && result['user']['profile_img'] != null) {
+            updatedAvatar = result['user']['profile_img'].toString();
+          }
 
-        Navigator.pop(context, true);
+          await AuthService.updateStoredUser(
+            name: _nameController.text,
+            avatar: updatedAvatar,
+          );
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(result['message'] ?? 'Profile updated successfully!'),
+              ),
+            );
+            Navigator.pop(context, true);
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(result['message'] ?? 'Failed to update profile.'),
+              ),
+            );
+          }
+        }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to update profile. Server error.'),
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to update profile. Server error.'),
+            ),
+          );
+        }
       }
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     } finally {
-      setState(() {
-        isUpdating = false;
-      });
+      if (mounted) {
+        setState(() {
+          isUpdating = false;
+        });
+      }
     }
   }
 
@@ -248,45 +365,191 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child: Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 50,
-                          backgroundColor: Colors.grey.shade200,
-                          backgroundImage:
-                              (profileImg != null && profileImg!.isNotEmpty)
-                              ? NetworkImage(
-                                  '${AppConfig.rootUrl}/upload/user-images/$profileImg',
-                                )
-                              : null,
-                          child: (profileImg == null || profileImg!.isEmpty)
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 50,
-                                  color: Colors.grey,
-                                )
-                              : null,
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF2E76B9),
-                              shape: BoxShape.circle,
+                    child: GestureDetector(
+                      onTap: _showImageSourceBottomSheet,
+                      child: Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 50,
+                            backgroundColor: Colors.grey.shade200,
+                            backgroundImage: _selectedImage != null
+                                ? FileImage(_selectedImage!) as ImageProvider
+                                : (profileImg != null && profileImg!.isNotEmpty)
+                                    ? NetworkImage(
+                                        profileImg!.startsWith('http')
+                                            ? profileImg!
+                                            : '${AppConfig.profileImgPath}/$profileImg',
+                                      )
+                                    : null,
+                            child: (_selectedImage == null && (profileImg == null || profileImg!.isEmpty))
+                                ? const Icon(
+                                    Icons.person,
+                                    size: 50,
+                                    color: Colors.grey,
+                                  )
+                                : null,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF2E76B9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt,
+                                color: Colors.white,
+                                size: 18,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.camera_alt,
-                              color: Colors.white,
-                              size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isVerified ? Colors.green.shade50 : Colors.amber.shade50,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isVerified ? Colors.green.shade600 : Colors.amber.shade700,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isVerified ? Icons.verified : Icons.hourglass_top_rounded,
+                            color: isVerified ? Colors.green.shade700 : Colors.amber.shade900,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            isVerified ? "Verified Student" : "Verification Pending",
+                            style: TextStyle(
+                              color: isVerified ? Colors.green.shade800 : const Color(0xFF7A4D00),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Subscription Status Card Tracker
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: hasActiveSub ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: hasActiveSub ? Colors.green.shade400 : Colors.red.shade300,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  hasActiveSub ? Icons.check_circle : Icons.error_outline,
+                                  color: hasActiveSub ? Colors.green : Colors.red,
+                                  size: 24,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  hasActiveSub ? "Rukumashadu Waa Active" : "Rukumashadu Waa Inactive / Expired",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: hasActiveSub ? Colors.green.shade900 : Colors.red.shade900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: hasActiveSub ? Colors.green : Colors.red,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                hasActiveSub ? "ACTIVE" : "EXPIRED",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (hasActiveSub && subExpiryDate != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            "Wuxuu dhacayaa: $subExpiryDate ($daysRemaining maalmood ayaa u dhiman)",
+                            style: const TextStyle(fontSize: 12, color: Colors.black87),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: hasActiveSub ? const Color(0xFF131F3D) : const Color(0xFF2E76B9),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            onPressed: () async {
+                              final uid = int.tryParse(widget.userId) ?? await AuthService.getUserId();
+                              final res = await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => SubscriptionScreen(userId: uid),
+                                ),
+                              );
+                              if (res == true) {
+                                await fetchUserData();
+                              }
+                            },
+                            icon: const Icon(Icons.star, color: Colors.amber, size: 18),
+                            label: Text(
+                              hasActiveSub ? "Cusbooneysii Rukumashada (\$2.00)" : "Bixi Lacagta Rukumashada (\$2.00 / EVC Plus)",
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 24),
+
+                  _buildFieldContainer(
+                    label: 'Student ID',
+                    child: TextField(
+                      controller: TextEditingController(
+                        text: (studentId != null && studentId!.isNotEmpty) ? studentId : 'N/A',
+                      ),
+                      enabled: false,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      decoration: _buildInputDecoration('Student ID', isEnabled: false),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
 
                   _buildFieldContainer(
                     label: 'Your Name',

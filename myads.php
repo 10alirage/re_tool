@@ -24,6 +24,16 @@
                     <h3>My Ads</h3>
                 </div>
                 <div class="single-box">
+                    <?php if (isset($_SESSION['payment_success'])) { ?>
+                        <div class="alert alert-success">
+                            <i class="fa fa-check-circle"></i> <?php echo htmlspecialchars($_SESSION['payment_success']); unset($_SESSION['payment_success']); ?>
+                        </div>
+                    <?php } ?>
+                    <?php if (isset($_SESSION['payment_error'])) { ?>
+                        <div class="alert alert-danger">
+                            <i class="fa fa-exclamation-triangle"></i> <?php echo htmlspecialchars($_SESSION['payment_error']); unset($_SESSION['payment_error']); ?>
+                        </div>
+                    <?php } ?>
                     <?php
                         $result = $DB->query('SELECT ads.aid,ads.ads_title,ads.ads_img,ads.featured_img,ads.description,ads.price,ads.ads_date,ads.deactive_date,ads.ads_status,ads.users,ads.hide_by_admin,ads.approve,tbl_featured_ads.to_date FROM ads LEFT JOIN tbl_featured_ads ON tbl_featured_ads.post = ads.aid WHERE users=:user ORDER BY aid DESC', ['user' => $_SESSION['uid']]);
                         if (isset($result) && ! empty($result)) {

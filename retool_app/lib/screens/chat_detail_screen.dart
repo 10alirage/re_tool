@@ -150,7 +150,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['message'] ?? 'Fariintu ma gudbin. Fadlan dib u tijaabi.'),
+            content: Text(
+              res['message'] ?? 'Fariintu ma gudbin. Fadlan dib u tijaabi.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -238,40 +240,34 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     child: CircularProgressIndicator(color: Color(0xFF131F3D)),
                   )
                 : _messages.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.chat_bubble_outline,
-                              size: 50,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'Salaan ka billow ${widget.recipientName}!',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline,
+                          size: 50,
+                          color: Colors.grey.shade400,
                         ),
-                      )
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) {
-                          final msg = _messages[index];
-                          final isMe = _currentUserId != null && msg.isMe(_currentUserId!);
+                        const SizedBox(height: 10),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, index) {
+                      final msg = _messages[index];
+                      final isMe =
+                          _currentUserId != null && msg.isMe(_currentUserId!);
 
-                          return _buildMessageBubble(msg, isMe);
-                        },
-                      ),
+                      return _buildMessageBubble(msg, isMe);
+                    },
+                  ),
           ),
 
           // Message Input Bar
@@ -305,7 +301,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
                           hintText: 'Qor fariintaada...',
-                          hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                          hintStyle: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
                           border: InputBorder.none,
                         ),
                         onSubmitted: (_) => _sendMessage(),
@@ -356,8 +355,12 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
-            bottomLeft: isMe ? const Radius.circular(16) : const Radius.circular(2),
-            bottomRight: isMe ? const Radius.circular(2) : const Radius.circular(16),
+            bottomLeft: isMe
+                ? const Radius.circular(16)
+                : const Radius.circular(2),
+            bottomRight: isMe
+                ? const Radius.circular(2)
+                : const Radius.circular(16),
           ),
           boxShadow: [
             BoxShadow(
@@ -368,8 +371,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ],
         ),
         child: Column(
-          crossAxisAlignment:
-              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             Text(
               msg.message,

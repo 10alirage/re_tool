@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import '../config.dart';
 import '../services/auth_service.dart';
+import '../services/subscription_service.dart';
+import 'subscription_screen.dart';
 
 class AddPostScreen extends StatefulWidget {
   const AddPostScreen({Key? key}) : super(key: key);
@@ -36,6 +38,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   bool isLoading = true;
   bool isSubmitting = false;
+  bool isUserVerified = false;
+  bool hasActiveSubscription = true;
 
   @override
   void initState() {
@@ -52,12 +56,123 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Future<void> _loadUserId() async {
     try {
       final userId = await AuthService.getUserId();
-      setState(() {
-        currentUserId = userId != null ? userId.toString() : '1';
-      });
+      final verifiedVal = await AuthService.getIsVerified();
+      if (userId != null && userId > 0) {
+        currentUserId = userId.toString();
+        
+        final subStatus = await SubscriptionService.checkSubscriptionStatus(userId);
+        isUserVerified = subStatus['is_verified'] == true || (subStatus['is_verified'] == 1) || (verifiedVal == 1);
+        hasActiveSubscription = subStatus['has_active_subscription'] == true;
+      } else {
+        currentUserId = '1';
+        isUserVerified = false;
+        hasActiveSubscription = false;
+      }
     } catch (e) {
       currentUserId = '1';
+      isUserVerified = false;
+      hasActiveSubscription = false;
     }
+    if (mounted) {
+      setState(() {});
+      if (!hasActiveSubscription) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          final uid = int.tryParse(currentUserId ?? '0');
+          final res = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => SubscriptionScreen(userId: uid),
+            ),
+          );
+          if (res == true && mounted) {
+            await _loadUserId();
+          }
+        });
+      }
+    }
+  }
+
+  Widget _buildSubscriptionLockWidget() {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.lock_person_rounded,
+                color: Colors.red,
+                size: 50,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              "Rukumashada Sanadlaha ah Waa Lagama Maarmaan",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF131F3D),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              "Foomka xayeysiiska cusub waa uu xiran yahay ilaa aad ka bixiso lacagta rukumashada sanadlaha ah (\$2.00).\n\nBixi lacagta hadda si aad ugu gudubto foomka.",
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.black87,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E76B9),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  elevation: 2,
+                ),
+                onPressed: () async {
+                  final uid = int.tryParse(currentUserId ?? '0');
+                  final res = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SubscriptionScreen(userId: uid),
+                    ),
+                  );
+                  if (res == true && mounted) {
+                    await _loadUserId();
+                  }
+                },
+                icon: const Icon(Icons.star, color: Colors.amber, size: 22),
+                label: const Text(
+                  "Bixi Lacagta (\$2.00 / EVC Plus)",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   // 1. Fetch Categories
@@ -160,6 +275,39 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   // 6. Submit Post
   Future<void> _submitPost() async {
+    if (!isUserVerified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Ma soo dhigi kartid post cusub ilaa laga ansixiyo."),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 4),
+        ),
+      );
+      return;
+    }
+
+    if (!hasActiveSubscription) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Waxaad u baahan tahay Rukumashada Sanadlaha ah (\$2.00) si aad post cusub u soo dhigto."),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 4),
+        ),
+      );
+      final uid = int.tryParse(currentUserId ?? '0');
+      final res = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => SubscriptionScreen(userId: uid),
+        ),
+      );
+      if (res == true) {
+        await _loadUserId();
+      } else {
+        return;
+      }
+    }
+
     if (selectedCategory == null ||
         selectedSubcategory == null ||
         titleController.text.trim().isEmpty ||
@@ -259,16 +407,46 @@ class _AddPostScreenState extends State<AddPostScreen> {
             )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
-              child: Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              child: !hasActiveSubscription
+                  ? _buildSubscriptionLockWidget()
+                  : Card(
+                      elevation: 4,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                      if (!isUserVerified) ...[
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.amber.shade600),
+                          ),
+                          child: Row(
+                            children: const [
+                              Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 28),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  "Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Fadlan sug ilaa Admin-ku ka ansixiyo ka hor inta aadan soo dhigin post cusub.",
+                                  style: TextStyle(
+                                    color: Color(0xFF7A4D00),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
                       // STEP 0: Category & Subcategory
                       if (currentStep == 0) ...[
                         const Text(
@@ -602,6 +780,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             onPressed: isSubmitting
                                 ? null
                                 : () {
+                                    if (!isUserVerified) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Ma soo dhigi kartid post cusub ilaa laga ansixiyo."),
+                                          backgroundColor: Colors.red,
+                                          duration: Duration(seconds: 4),
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     if (currentStep < 3) {
                                       if (currentStep == 0 &&
                                           (selectedCategory == null ||

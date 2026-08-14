@@ -43,6 +43,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (! empty($user_id) && ! empty($title) && ! empty($price)) {
+        // Hubi in isticmaalaha la xaqiijiyay (is_verified == 1)
+        $userCheck = $DB->query("SELECT is_verified FROM tbl_ui_login WHERE id = :uid", ['uid' => $user_id]);
+        if (empty($userCheck) || (string)($userCheck[0]['is_verified'] ?? '0') !== '1') {
+            echo json_encode([
+                "status"  => "error",
+                "message" => "Account-kaaga weli ma xaqiijin maamulaha (Verification Pending). Ma soo dhigi kartid post ilaa laga ansixiyo."
+            ]);
+            exit();
+        }
+
+        // Hubi in ardaygu leeyahay Active Subscription (tbl_subscriptions)
+        $subCheck = $DB->query(
+            "SELECT sub_id FROM tbl_subscriptions WHERE user_id = :uid AND status = 'active' AND expiry_date >= NOW() LIMIT 1",
+            ['uid' => $user_id]
+        );
+        if (empty($subCheck)) {
+            echo json_encode([
+                "status"      => "error",
+                "require_sub" => true,
+                "message"     => "Waxaad u baahan tahay Rukumashada Sanadlaha ah ($2.00) si aad post cusub u soo dhigto. Fadlan bixi lacagta rukumashada."
+            ]);
+            exit();
+        }
+
         // Nadiifi oo ka saar URL-kasta oo dheeraad ah haddii uu soo raaco
         $clean_img_input = trim($ad_images);
 
@@ -62,26 +86,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ads_img = implode(',', $processed_images);
 
         // Galiya xogta miiska 'ads' adigoo adeegsanaya tiirarkaaga saxda ah
-        $sql = "INSERT INTO ads (ads_title, ads_img, featured_img, description, price, ads_date, cat_id, subcat_id, brand_id, users, ad_state, ad_city, ads_status)
-                VALUES (:title, :ads_img, :featured_img, :description, :price, CURDATE(), :cat_id, :subcat_id, :brand_id, :users, :ad_state, :ad_city, 1)";
+        $sql = "INSERT INTO ads (ads_title, ads_img, featured_img, description, price, ads_date, cat_id, subcat_id, brand_id, users, ad_state, ad_city, ads_status, approve, hide_by_admin)
+                VALUES (:title, :ads_img, :featured_img, :description, :price, CURDATE(), :cat_id, :subcat_id, :brand_id, :users, :ad_state, :ad_city, 1, 1, 0)";
 
         try {
-            $stmt   = $DB->getConnection()->prepare($sql);
-            $result = $stmt->execute([
-                ':title'        => $title,
-                ':ads_img'      => $ads_img,
-                ':featured_img' => $featured_img,
-                ':description'  => $desc,
-                ':price'        => $price,
-                ':cat_id'       => $cat,
-                ':subcat_id'    => $subcat,
-                ':brand_id'     => $brand,
-                ':users'        => $user_id,
-                ':ad_state'     => $state,
-                ':ad_city'      => $city,
+            $result = $DB->query($sql, [
+                'title'        => $title,
+                'ads_img'      => $ads_img,
+                'featured_img' => $featured_img,
+                'description'  => $desc,
+                'price'        => $price,
+                'cat_id'       => $cat,
+                'subcat_id'    => $subcat,
+                'brand_id'     => $brand,
+                'users'        => $user_id,
+                'ad_state'     => $state,
+                'ad_city'      => $city,
             ]);
 
-            if ($result) {
+            if ($result !== false && $result !== null) {
                 echo json_encode(["status" => "success", "message" => "Ad posted successfully"]);
             } else {
                 echo json_encode(["status" => "failed", "message" => "Failed to post ad"]);

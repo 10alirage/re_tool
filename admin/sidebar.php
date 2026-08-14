@@ -1,8 +1,33 @@
 <?php
     $directoryURI = $_SERVER['REQUEST_URI'];
     $path         = parse_url($directoryURI, PHP_URL_PATH);
-    $components   = explode('/', $path);
-    $last_part    = $components[3];
+    $last_part    = basename($path);
+
+    // Fetch dynamic counts for sidebar badges
+    $count_all_users = 0;
+    $count_pending_verifications = 0;
+    $count_active_subscriptions = 0;
+
+    if (isset($DB) && is_object($DB)) {
+        try {
+            $count_all_users = (int)$DB->single("SELECT COUNT(*) FROM tbl_ui_login");
+        } catch (Exception $e) {
+            $count_all_users = 0;
+        }
+
+        try {
+            $count_pending_verifications = (int)$DB->single("SELECT COUNT(*) FROM tbl_ui_login WHERE is_verified = 0 OR is_verified IS NULL");
+        } catch (Exception $e) {
+            $count_pending_verifications = 0;
+        }
+
+        try {
+            // Count active subscriptions created/registered within the last 7 days (new payments)
+            $count_active_subscriptions = (int)$DB->single("SELECT COUNT(*) FROM tbl_subscriptions WHERE status = 'active' AND start_date >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
+        } catch (Exception $e) {
+            $count_active_subscriptions = 0;
+        }
+    }
 ?>
 <aside class="sidebar">
     <ul class="sidebar-nav active">
@@ -29,9 +54,11 @@
           <!-- <li><a href="#"><i class="fa fa-angle-double-right"></i> SUBMENU 1.3</a></li> -->
          </ul>
     </li>
-    <li><a href="#" data-toggle="collapse" data-target="#submenu-3" class="<?php echo($last_part == 'allusers.php' || $last_part == 'addusers.php') ? '' : 'collapsed'; ?>"><i class="fa fa-users"></i> <span>Users</span> <span class="pull-right down-arrow"><i class="fa fa-fw fa-angle-down"></i></span></a>
-      <ul id="submenu-3" class="collapse <?php echo($last_part == 'allusers.php' || $last_part == 'addusers.php') ? 'in' : ''; ?>">
-          <li class="<?php echo($last_part == 'allusers.php') ? 'active' : ''; ?>"><a href="allusers.php"><i class="fa fa-angle-double-right"></i> All Users</a></li>
+    <li><a href="#" data-toggle="collapse" data-target="#submenu-3" class="<?php echo($last_part == 'allusers.php' || $last_part == 'student_verification.php' || $last_part == 'subscriptions.php') ? '' : 'collapsed'; ?>"><i class="fa fa-users"></i> <span>Users</span> <span class="pull-right down-arrow"><i class="fa fa-fw fa-angle-down"></i></span></a>
+      <ul id="submenu-3" class="collapse <?php echo($last_part == 'allusers.php' || $last_part == 'student_verification.php' || $last_part == 'subscriptions.php') ? 'in' : ''; ?>">
+          <li class="<?php echo($last_part == 'allusers.php') ? 'active' : ''; ?>"><a href="allusers.php"><i class="fa fa-angle-double-right"></i> All Users <span class="badge pull-right" style="background-color: #d9534f; margin-top: 10px; margin-right: 10px;"><?php echo $count_all_users; ?></span></a></li>
+          <li class="<?php echo($last_part == 'student_verification.php') ? 'active' : ''; ?>"><a href="student_verification.php"><i class="fa fa-angle-double-right"></i> Student Verifications <span class="badge pull-right" style="background-color: #d9534f; margin-top: 10px; margin-right: 10px;"><?php echo $count_pending_verifications; ?></span></a></li>
+          <li class="<?php echo($last_part == 'subscriptions.php') ? 'active' : ''; ?>"><a href="subscriptions.php"><i class="fa fa-angle-double-right"></i> Subscriptions & Payments <span class="badge pull-right" style="background-color: #d9534f; margin-top: 10px; margin-right: 10px;"><?php echo $count_active_subscriptions; ?></span></a></li>
          </ul>
     </li>
 
